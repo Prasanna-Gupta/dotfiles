@@ -8,8 +8,8 @@ if (( $+commands[eza] )); then
   alias lt='eza --tree --level=2 --icons=auto --git-ignore'
 fi
 (( $+commands[bat] )) && alias cat='bat --paging=never --style=plain'
-alias df='duf'
-alias du='dust'
+(( $+commands[duf]  )) && alias df='duf'
+(( $+commands[dust] )) && alias du='dust'
 alias ..='cd ..' ...='cd ../..'
 alias mkdir='mkdir -pv'
 alias cp='cp -iv' mv='mv -iv'
@@ -20,7 +20,12 @@ alias get='yay -S'
 alias un='yay -Rns'
 alias search='yay -Ss'
 alias orphans='yay -Qdtq'                    # list orphaned deps
-alias cleanup='yay -Rns $(yay -Qdtq) ; paccache -rk2'
+# remove orphaned deps (if any) and old package versions
+cleanup() {
+  local -a orphans=(${(f)"$(yay -Qdtq 2>/dev/null)"})
+  if (( ${#orphans} )); then yay -Rns "${orphans[@]}"; else echo "No orphaned packages"; fi
+  paccache -rk2
+}
 alias pkgsize="expac -H M '%m\t%n' | sort -h | tail -20"
 alias mirrors='eos-rankmirrors'
 
@@ -32,6 +37,7 @@ alias lg='lazygit'
 
 # System
 alias ff='fastfetch'
+alias v='nvim'
 alias top='btop'
 alias ports='ss -tulpn'
 alias logs='journalctl -p 3 -b'              # errors from this boot

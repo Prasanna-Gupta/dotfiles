@@ -18,15 +18,20 @@
 ## Tiling (Krohnkite, after `./install.sh tiling`)
 | Keys | Action |
 |---|---|
-| `Meta+J` / `Meta+K` | Focus next / previous window |
-| `Meta+Shift+J` / `Meta+Shift+K` | Move window next / previous |
-| `Meta+H` / `Meta+L` | Shrink / grow master area ⚠ `Meta+L` is also Lock: rebind one of them |
+| `Meta+←/→/↑/↓` (or `Meta+H/J/K`) | Focus the window left / right / up / down |
+| `Meta+Shift+H/J/K/L` | Move the window left / down / up / right |
+| `Meta+Ctrl+H` / `Meta+Ctrl+L` | Shrink / grow width |
+| `Meta+Ctrl+J` / `Meta+Ctrl+K` | Grow / shrink height |
 | `Meta+Return` | Make the focused window master |
-| `Meta+I` / `Meta+D` | More / fewer master windows |
-| `Meta+F` | Float / un-float this window |
+| `Meta+I` / `Meta+Shift+I` | More / fewer master windows |
+| `Meta+F` / `Meta+Shift+F` | Float / un-float this window / all windows |
 | `Meta+T` | Tile layout |
-| `Meta+M` | Monocle (one fullscreen window, cycle with `Meta+J/K`) |
-| `Meta+\` | Cycle layouts |
+| `Meta+M` | Monocle (one fullscreen window) |
+| `Meta+\` / `Meta+\|` | Next / previous layout |
+| `Meta+R` | Rotate the layout |
+
+The tiling module moves three Krohnkite defaults that clashed with Plasma:
+`Meta+L` stays **Lock**, `Meta+D` stays **Peek at desktop**, `Meta+.` stays the **emoji picker**.
 
 Change any of them: System Settings → Keyboard → Shortcuts → search "Krohnkite".
 Turn tiling off: System Settings → Window Management → KWin Scripts → untick Krohnkite.
@@ -38,11 +43,16 @@ Turn tiling off: System Settings → Window Management → KWin Scripts → unti
 | `Ctrl+Shift+Enter` | Split side-by-side (same folder) |
 | `Ctrl+Shift+\` | Split top/bottom |
 | `Ctrl+Shift+]` / `[` | Next / previous split |
+| `Ctrl+Shift+Z` | Zoom the current split (toggle) |
+| `Ctrl+Shift+F` | Search the scrollback |
+| `Ctrl+Shift+G` | Page through the last command's output |
 
 ## Shell
 | Keys / command | Action |
 |---|---|
 | `Ctrl+R` | Search full history (atuin) |
+| `↑` / `↓` | Step through history matching what you've typed |
+| `Tab` | Fuzzy completion with previews (fzf-tab); `<` / `>` switch groups |
 | `Ctrl+T` | Fuzzy-pick a file into the command line |
 | `Alt+C` | Fuzzy-cd into a subfolder |
 | `z name` / `zi` | Jump to a frequent folder / pick interactively |
@@ -50,3 +60,13 @@ Turn tiling off: System Settings → Window Management → KWin Scripts → unti
 | `up` · `get pkg` · `un pkg` | Update (snapshots first) · install · remove |
 | `quiet` · `balanced` · `perf` | ASUS power profile |
 | `doctor` · `theme` | Health check · re-run colour sync |
+
+## Neovim (after `./install.sh editor`)
+| Keys | Action |
+|---|---|
+| `Space` (wait) | Show every mapping |
+| `Space f` / `Space /` | Find file / search text |
+| `Space b` / `Space r` | Open buffers / recent files |
+| `Space e` | File explorer |
+| `Space w` / `Space q` | Save / quit |
+| `gd` · `Space a` · `Space n` | Go to definition · code action · rename (with an LSP; install servers with `:Mason`) |

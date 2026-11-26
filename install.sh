@@ -2,13 +2,15 @@
 # Prasanna OS v2 — installer. Idempotent: safe to re-run any time.
 #
 #   ./install.sh                  same as `all`
-#   ./install.sh all              packages + theme + kde + shell + wayland + asus + tiling + snapshots
+#   ./install.sh all              packages + theme + kde + shell + editor + wayland + nvidia + system + asus + snapshots
 #   ./install.sh kde shell        run only the named modules, in order
 #   ./install.sh --dry-run all    show what would happen, change nothing
 #   ./install.sh --yes all        no package prompts (yay --noconfirm)
 #
 # Opt-in modules (never part of `all`):
-#   look      matching theme stack (Breeze/Papirus/borderless) — changes your theme choices
+#   look      matching theme stack (Breeze/Papirus/borderless, Flatpak too) — changes your theme choices
+#   tiling    Krohnkite auto-tiling + conflict-free shortcuts
+#   boot      Plymouth splash + GRUB background from your wallpaper (rebuilds initramfs)
 #   panel     replace your panels with the minimal floating panel (backs up first)
 #   apps      install your app list (packages/apps.txt)
 #   cleanup   remove HyDE/old-theme leftovers (packages/remove.txt), asks first
@@ -20,13 +22,13 @@ export DOTFILES
 # shellcheck source=lib/common.sh
 source "$DOTFILES/lib/common.sh"
 
-ALL=(packages theme kde shell wayland asus snapshots)
+ALL=(packages theme kde shell editor wayland nvidia system asus snapshots)
 mods=()
 for a in "$@"; do
     case "$a" in
         --dry-run) export DRY_RUN=true ;;
         --yes|-y)  export ASSUME_YES=true ;;
-        -h|--help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         all)       mods+=("${ALL[@]}") ;;
         *)         mods+=("$a") ;;
     esac
@@ -54,6 +56,10 @@ for m in "${mods[@]}"; do
         theme)     bash "$DOTFILES/modules/theming/setup.sh" ;;
         kde)       bash "$DOTFILES/modules/kde/apply.sh" ;;
         shell)     bash "$DOTFILES/modules/shell/setup.sh" ;;
+        editor)    bash "$DOTFILES/modules/editor/setup.sh" ;;
+        nvidia)    bash "$DOTFILES/modules/nvidia/setup.sh" ;;
+        system)    bash "$DOTFILES/modules/system/setup.sh" ;;
+        boot)      bash "$DOTFILES/modules/boot/setup.sh" ;;
         wayland)   bash "$DOTFILES/modules/wayland/setup.sh" ;;
         asus)      bash "$DOTFILES/modules/asus/setup.sh" ;;
         tiling)    bash "$DOTFILES/modules/tiling/setup.sh" ;;
@@ -79,4 +85,6 @@ echo
 log "Finished: ${mods[*]}"
 [[ " ${mods[*]} " == *" kde "* || " ${mods[*]} " == *" wayland "* ]] && \
     info "Log out, choose 'Plasma (Wayland)' at the login screen, log back in."
+[[ " ${mods[*]} " == *" nvidia "* || " ${mods[*]} " == *" boot "* ]] && \
+    info "Reboot once so the new kernel/initramfs settings take effect."
 info "Check everything with: ./scripts/doctor.sh"

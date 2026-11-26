@@ -80,3 +80,34 @@ pkg_install() {
 }
 
 pkg_installed() { pacman -Qq "$1" &>/dev/null; }
+
+# rebuild_initramfs — dracut (EndeavourOS default) or mkinitcpio, whichever is in use
+rebuild_initramfs() {
+    if have dracut-rebuild; then
+        run sudo dracut-rebuild
+    elif have dracut && ! have mkinitcpio; then
+        run sudo dracut --regenerate-all --force
+    elif have mkinitcpio; then
+        run sudo mkinitcpio -P
+    else
+        warn "No dracut or mkinitcpio found — rebuild your initramfs by hand"
+        return 1
+    fi
+}
+
+# write_root FILE — write stdin to a root-owned file (backs up a different existing one)
+write_root() {
+    local dst="$1" tmp
+    tmp="$(mktemp)"; cat >"$tmp"
+    if [[ -f "$dst" ]] && cmp -s "$tmp" "$dst"; then
+        log "Unchanged: $dst"; rm -f "$tmp"; return 0
+    fi
+    if [[ "$DRY_RUN" == true ]]; then
+        echo -e "${DIM}  would write $dst:${RESET}"; sed 's/^/    /' "$tmp"
+    else
+        [[ -f "$dst" ]] && sudo cp -a "$dst" "$dst.bak.$(date +%Y%m%d-%H%M%S)"
+        sudo install -D -m 644 "$tmp" "$dst"
+        log "Wrote $dst"
+    fi
+    rm -f "$tmp"
+}

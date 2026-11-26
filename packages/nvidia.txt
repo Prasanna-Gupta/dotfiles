@@ -1,0 +1,3 @@
+# NVIDIA extras — installed by ./install.sh nvidia
+libva-nvidia-driver   # hardware video decode (VA-API) on the NVIDIA GPU
+libva-utils           # vainfo, to check it

@@ -16,6 +16,15 @@ symlink "$S/aliases.zsh" "$HOME/.config/zsh/aliases.zsh"
 symlink "$S/gitconfig"   "$HOME/.gitconfig"
 symlink "$DOTFILES/modules/terminal/kitty/kitty.conf" "$HOME/.config/kitty/kitty.conf"
 
+# fzf-tab (not packaged in the Arch repos): shallow clone, updated on re-run
+ft="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins/fzf-tab"
+if [[ -d "$ft/.git" ]]; then
+    run git -C "$ft" pull -q --ff-only || warn "fzf-tab update failed (kept current copy)"
+elif have git; then
+    run git clone -q --depth 1 https://github.com/Aloxaf/fzf-tab "$ft"
+    log "fzf-tab installed"
+fi
+
 # Old v1 kitty include
 [[ -L "$HOME/.config/kitty/hyde.conf" || -f "$HOME/.config/kitty/hyde.conf" ]] && run rm -f "$HOME/.config/kitty/hyde.conf"
 

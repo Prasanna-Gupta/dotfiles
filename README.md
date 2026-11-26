@@ -26,6 +26,7 @@ wallpaper ─▶ kde-material-you-colors ─▶ MaterialYouDark.colors
    04 vscode    accent → status bar, cursor, selections, buttons
    05 starship  render prompt from template
    06 icons     Papirus folder colour → nearest match to the accent
+   07 apps      btop · yazi · lazygit · fzf · fastfetch themes from the same palette
 ```
 
 v2 uses **one visual stack where every piece reads the same colour scheme**,
@@ -39,6 +40,8 @@ so any wallpaper looks deliberate everywhere:
 | Window borders | Klassy if installed, else Breeze · borderless · `– □ ×` | ✓ |
 | Icons | Papirus-Dark, folders recoloured to accent | ✓ |
 | Terminal | kitty, blur from KWin, fixed readable ANSI colours | chrome only |
+| CLI apps | btop, yazi, lazygit, fzf, fastfetch, Neovim | ✓ |
+| Boot | Plymouth splash, GRUB background = tinted wallpaper (opt-in `boot`) | on re-run |
 | Fonts | Inter (UI) · JetBrains Mono Nerd (code) | — |
 | Cursor | Bibata Modern Ice | — |
 | Effects | stock Blur, Scale, hide idle cursor, Night Light | — |
@@ -47,9 +50,12 @@ so any wallpaper looks deliberate everywhere:
 
 | Module | What you get |
 |---|---|
-| `shell` | zsh + Starship, `fzf` (Ctrl+T / Alt+C), `atuin` (Ctrl+R history search), `zoxide` (`z proj`), eza/bat aliases, `y` (yazi that cd's), `x` (extract anything), weekly package-cache cleanup |
+| `shell` | zsh + Starship, `fzf` (Ctrl+T / Alt+C, with previews), fuzzy Tab completion (fzf-tab), ↑/↓ history substring search, `atuin` (Ctrl+R), `zoxide` (`z proj`), eza/bat aliases, `y` (yazi that cd's), `x` (extract anything), weekly package-cache cleanup |
+| `editor` | Neovim starter: lazy.nvim, Telescope, Treesitter, LSP via Mason, completion, wallpaper colours. Never replaces an existing config |
+| `nvidia` | No black screen after suspend (VRAM preserved + nvidia-suspend units), `fbdev=1`, Dynamic Boost, hardware video decode |
+| `system` | zram swap, weekly SSD trim, pacman colour + parallel downloads, systemd-oomd, firewall on (KDE Connect allowed) |
 | `asus` | battery stops at **80%** (`BATTERY_LIMIT=…` to change), power profiles (`quiet` / `balanced` / `perf`), ROG Control Center, GPU mode info |
-| `tiling` | Krohnkite auto-tiling with 8px gaps; dialogs float. Keys → [docs/KEYBINDS.md](docs/KEYBINDS.md) |
+| `tiling` (opt-in) | Krohnkite auto-tiling with 8px gaps; dialogs float; shortcuts that don't clash with Lock / Peek / Emoji. Keys → [docs/KEYBINDS.md](docs/KEYBINDS.md) |
 | `snapshots` | Timeshift snapshot before every `yay -Syu` (keeps 5), bootable from GRUB |
 | `wayland` | NVIDIA checks, native-Wayland flags for VS Code / Brave / Electron |
 | `doctor` | one command that tells you what's healthy and what isn't |
@@ -67,7 +73,7 @@ cd ~/dotfiles
 Then log out and pick **Plasma (Wayland)** at the login screen.
 
 Every module is independent and re-runnable: `./install.sh kde`, `./install.sh asus`, …
-Opt-in extras (not in `all`): `look` (the matching theme stack below; `all` never changes your app style, Plasma style, decorations, icons, cursor or splash), `panel` (minimal floating panel), `apps` (your app list), `cleanup` (remove leftovers).
+Opt-in extras (not in `all`): `look` (the matching theme stack below, Flatpak apps included; `all` never changes your app style, Plasma style, decorations, icons, cursor or splash), `tiling`, `boot` (Plymouth + GRUB background), `panel` (minimal floating panel), `apps` (your app list), `cleanup` (remove leftovers).
 
 **Coming from v1?** Read [docs/MIGRATION.md](docs/MIGRATION.md) first. One command keeps your desktop intact during the switch.
 
@@ -87,6 +93,8 @@ modules/
   kde/                  apply.sh (kwriteconfig6 keys), panel.js, look-and-feel/
   shell/                zshrc, aliases.zsh, starship.toml.tmpl, gitconfig
   terminal/kitty/       kitty.conf
+  editor/nvim/           init.lua (Neovim starter)
+  nvidia/ system/ boot/  NVIDIA tuning · zram/oomd/firewall · Plymouth + GRUB
   asus/ tiling/ snapshots/ wayland/ fontconfig/
 system/                 systemd user units, sudoers template
 scripts/                doctor.sh, set-avatar.sh, migrate-v1.sh

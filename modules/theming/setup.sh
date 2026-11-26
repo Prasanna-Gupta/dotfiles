@@ -92,6 +92,22 @@ run systemctl --user daemon-reload
 run systemctl --user enable --now prasanna-theme.path
 log "Wallpaper watcher enabled"
 
+# btop: use the wallpaper theme written by hook 07, transparent so kitty's blur shows
+btop_conf="$HOME/.config/btop/btop.conf"
+if [[ "$DRY_RUN" != true ]]; then
+    mkdir -p "$(dirname "$btop_conf")"
+    touch "$btop_conf"
+    for kv in 'color_theme = "prasanna"' 'theme_background = false' 'rounded_corners = true'; do
+        key="${kv%% =*}"
+        if grep -q "^$key *=" "$btop_conf"; then
+            sed -i "s|^$key *=.*|$kv|" "$btop_conf"
+        else
+            echo "$kv" >>"$btop_conf"
+        fi
+    done
+fi
+log "btop, yazi, lazygit, fzf and fastfetch follow the wallpaper (hook 07)"
+
 # Circular login avatar from ~/.face.icon (only when it exists)
 [[ -f "$HOME/.face.icon" ]] && run bash "$DOTFILES/scripts/set-avatar.sh"
 

@@ -1,6 +1,8 @@
 # Prasanna OS — ~/.zshrc (symlinked from the dotfiles repo)
 # Machine-specific stuff (API keys, extra PATHs, work aliases) → ~/.zshrc.local
 
+PRASANNA_STATE="${XDG_STATE_HOME:-$HOME/.local/state}/prasanna"
+
 # ── History ──────────────────────────────────────────────────────────────────
 HISTFILE=~/.zsh_history
 HISTSIZE=50000
@@ -32,20 +34,56 @@ export EDITOR=nvim VISUAL=nvim PAGER=less MANPAGER="sh -c 'col -bx | bat -l man 
 (( $+commands[nvim] )) || export EDITOR=nano VISUAL=nano
 (( $+commands[bat]  )) || unset MANPAGER
 
+export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
+export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+export FZF_ALT_C_COMMAND='fd --type d --hidden --exclude .git'
+export FZF_DEFAULT_OPTS='--height 40% --layout reverse --border rounded --info inline'
+# Wallpaper colours for fzf (written by theme hook 07)
+[[ -f $PRASANNA_STATE/fzf-colors ]] && FZF_DEFAULT_OPTS+=" ${(j: :)${(f)"$(grep -v '^#' $PRASANNA_STATE/fzf-colors)"}}"
+export FZF_CTRL_T_OPTS="--preview 'bat --color=always --style=numbers --line-range=:300 {} 2>/dev/null || eza -1 --color=always --icons=always {}'"
+export FZF_ALT_C_OPTS="--preview 'eza --tree --level=2 --color=always --icons=always {}'"
+
 (( $+commands[fzf] ))      && source <(fzf --zsh)           # Ctrl+T files · Alt+C cd
 (( $+commands[zoxide] ))   && eval "$(zoxide init zsh)"     # z <dir>, zi = interactive
 (( $+commands[atuin] ))    && eval "$(atuin init zsh --disable-up-arrow)"  # Ctrl+R
 (( $+commands[starship] )) && eval "$(starship init zsh)"
 
-export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
-export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
-export FZF_DEFAULT_OPTS='--height 40% --layout reverse --border rounded --info inline'
+# lazygit: wallpaper theme first, your own config.yml (if any) overrides it
+if [[ -f $PRASANNA_STATE/lazygit-theme.yml ]]; then
+  LG_CONFIG_FILE="$PRASANNA_STATE/lazygit-theme.yml"
+  [[ -f ~/.config/lazygit/config.yml ]] && LG_CONFIG_FILE+=",$HOME/.config/lazygit/config.yml"
+  export LG_CONFIG_FILE
+fi
+
+# ── fzf-tab: Tab completion as a fuzzy list with previews ───────────────────
+# Loaded after compinit and fzf, before the widget-wrapping plugins below.
+FZF_TAB="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins/fzf-tab/fzf-tab.plugin.zsh"
+if [[ -f $FZF_TAB ]] && (( $+commands[fzf] )); then
+  source "$FZF_TAB"
+  zstyle ':completion:*' menu no
+  zstyle ':completion:*:descriptions' format '[%d]'
+  zstyle ':fzf-tab:*' use-fzf-default-opts yes
+  zstyle ':fzf-tab:*' switch-group '<' '>'
+  zstyle ':fzf-tab:complete:(cd|z|__zoxide_z|eza|ls):*' fzf-preview 'eza -1 --color=always --icons=always $realpath'
+  zstyle ':fzf-tab:complete:(nvim|bat|cat|less):*' fzf-preview 'bat --color=always --style=numbers --line-range=:200 $realpath 2>/dev/null || eza -1 --color=always $realpath'
+  zstyle ':fzf-tab:complete:systemctl-*:*' fzf-preview 'SYSTEMD_COLORS=1 systemctl status $word'
+  zstyle ':fzf-tab:complete:(yay|pacman):*' fzf-preview 'yay -Si $word 2>/dev/null || yay -Qi $word'
+  zstyle ':fzf-tab:complete:kill:argument-rest' fzf-preview 'ps -p $word -o pid,user,%cpu,%mem,cmd --no-headers'
+fi
 
 # ── Aliases ──────────────────────────────────────────────────────────────────
 [[ -f ~/.config/zsh/aliases.zsh ]] && source ~/.config/zsh/aliases.zsh
 
-# ── Plugins (last: syntax highlighting must be sourced at the very end) ────
+# ── Plugins (last: syntax highlighting, then history search, at the very end) ─
 source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh 2>/dev/null
 ZSH_AUTOSUGGEST_STRATEGY=(history completion)
 [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
 source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh 2>/dev/null
+# Up/Down: search history for what you've already typed (Ctrl+R is still atuin)
+if source /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh 2>/dev/null; then
+  bindkey '^[[A' history-substring-search-up
+  bindkey '^[[B' history-substring-search-down
+  [[ -n ${terminfo[kcuu1]} ]] && bindkey "${terminfo[kcuu1]}" history-substring-search-up
+  [[ -n ${terminfo[kcud1]} ]] && bindkey "${terminfo[kcud1]}" history-substring-search-down
+  HISTORY_SUBSTRING_SEARCH_ENSURE_UNIQUE=1
+fi

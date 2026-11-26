@@ -33,5 +33,16 @@ kwrite kwinrc org.kde.kdecoration2 ButtonsOnLeft ""
 kwrite kwinrc org.kde.kdecoration2 ButtonsOnRight IAX
 log "Window decoration: $deco_theme"
 
+# ── Flatpak apps: same GTK theme, icons, cursor and fonts as native apps ─────
+if have flatpak; then
+    run flatpak override --user \
+        --filesystem=xdg-config/gtk-3.0:ro --filesystem=xdg-config/gtk-4.0:ro \
+        --filesystem=xdg-config/fontconfig:ro \
+        --filesystem=/usr/share/icons:ro --filesystem=xdg-data/icons:ro \
+        --env=XCURSOR_THEME=Bibata-Modern-Ice --env=XCURSOR_SIZE=24 \
+        --env=XCURSOR_PATH=/run/host/user-share/icons:/run/host/share/icons:/usr/share/icons
+    log "Flatpak apps share your theme, icons, cursor and fonts"
+fi
+
 have qdbus6 && run qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
 log "Matching look applied"

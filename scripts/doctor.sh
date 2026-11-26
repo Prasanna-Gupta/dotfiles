@@ -37,6 +37,7 @@ last="$(ls -t "$STATE"/logs/update-*.log 2>/dev/null | head -1)"
 if [[ -n "$last" ]]; then
     if tail -20 "$last" | grep -q FAIL; then fail "Last sync had failures → $(tail -20 "$last" | grep FAIL | tr '\n' ' ')"; else pass "Last sync clean ($(basename "$last"))"; fi
 fi
+[[ -f "$STATE/fzf-colors" ]] && pass "CLI apps themed (btop, yazi, lazygit, fzf, fastfetch)" || note "CLI app themes not generated yet → prasanna-theme 07"
 [[ -d "$HOME/.config/prasanna/hooks" ]] && fail "v1 hooks still in ~/.config/prasanna — run ./install.sh theme"
 
 step "Look"
@@ -50,6 +51,32 @@ step "Look"
 for p in $(grep -vE '^\s*(#|$)' "$DOTFILES/packages/remove.txt" | awk '{print $1}'); do
     pkg_installed "$p" && note "Leftover package: $p   (./install.sh cleanup)"
 done
+
+step "NVIDIA"
+if pkg_installed nvidia-utils; then
+    grep -qs PreserveVideoMemoryAllocations=1 /etc/modprobe.d/*.conf /usr/lib/modprobe.d/*.conf \
+        && pass "VRAM preserved across suspend" || fail "Suspend may black-screen → ./install.sh nvidia"
+    systemctl is-enabled -q nvidia-suspend.service 2>/dev/null && pass "nvidia-suspend/resume enabled" || fail "nvidia-suspend.service off → ./install.sh nvidia"
+    pkg_installed libva-nvidia-driver && pass "NVIDIA video decode driver installed" || note "No libva-nvidia-driver → ./install.sh nvidia"
+else
+    note "NVIDIA driver not installed"
+fi
+
+step "Performance & security"
+swapon --show=NAME --noheadings 2>/dev/null | grep -q zram && pass "zram swap active" || note "No zram swap → ./install.sh system"
+systemctl is-enabled -q fstrim.timer 2>/dev/null && pass "Weekly SSD trim" || note "fstrim.timer off → ./install.sh system"
+systemctl is-active -q systemd-oomd 2>/dev/null && pass "systemd-oomd active" || note "systemd-oomd off → ./install.sh system"
+grep -qE '^ParallelDownloads' /etc/pacman.conf && pass "pacman parallel downloads" || note "pacman downloads one at a time → ./install.sh system"
+if systemctl is-active -q firewalld 2>/dev/null || systemctl is-active -q ufw 2>/dev/null; then
+    pass "Firewall active"
+else
+    fail "No firewall running → ./install.sh system"
+fi
+
+step "Shell & editor"
+[[ -f "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins/fzf-tab/fzf-tab.plugin.zsh" ]] && pass "fzf-tab installed" || note "fzf-tab missing → ./install.sh shell"
+[[ -f /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh ]] && pass "History substring search" || note "zsh-history-substring-search missing → ./install.sh packages"
+[[ -f "$HOME/.config/nvim/init.lua" || -f "$HOME/.config/nvim/init.vim" ]] && pass "Neovim configured" || note "No Neovim config → ./install.sh editor"
 
 step "Laptop"
 if have asusctl; then

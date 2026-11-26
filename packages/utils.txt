@@ -1,5 +1,8 @@
 # Prasanna OS — everyday CLI utilities (used by the zshrc aliases)
-fzf            # fuzzy finder: Ctrl+T files, Alt+C dirs
+fzf            # fuzzy finder: Ctrl+T files, Alt+C dirs, fuzzy Tab completion (fzf-tab)
+zsh-history-substring-search  # Up/Down searches history for what you typed
+neovim         # $EDITOR (starter config: ./install.sh editor)
+expac          # used by the pkgsize alias
 atuin          # searchable shell history: Ctrl+R
 zoxide         # `z proj` jumps to ~/Projects/...
 eza            # ls with icons + git status

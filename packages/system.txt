@@ -1,0 +1,2 @@
+# System tuning — installed by ./install.sh system
+zram-generator        # compressed swap in RAM

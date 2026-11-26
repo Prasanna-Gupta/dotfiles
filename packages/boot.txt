@@ -1,0 +1,2 @@
+# Boot splash — installed by ./install.sh boot (opt-in)
+plymouth
