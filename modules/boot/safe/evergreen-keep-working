@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Keep the running kernel, its boot image and its options as the boot menu's
+# "last working setup". Run as root by modules/boot/setup.sh and by a timer.
+set -euo pipefail
+dir=/boot/evergreen-safe
+kver="$(uname -r)"
+[[ "$(cat "$dir/version" 2>/dev/null || true)" == "$kver" ]] && exit 0
+# Kernel updated since this start: /boot already holds one that has not been tried yet
+[[ -f "/usr/lib/modules/$kver/pkgbase" ]] || { echo "Kernel $kver is no longer installed, nothing kept"; exit 0; }
+base="$(<"/usr/lib/modules/$kver/pkgbase")"
+
+new="$dir.new"
+rm -rf "$new"; mkdir -p "$new"
+cp "/boot/vmlinuz-$base" "$new/vmlinuz"
+cp "/boot/initramfs-$base.img" "$new/initramfs.img"
+cmp -s "/boot/vmlinuz-$base" "$new/vmlinuz"
+cmp -s "/boot/initramfs-$base.img" "$new/initramfs.img"
+rel="$(grub-mkrelpath /boot)"; rel="${rel%/}/evergreen-safe"
+initrd=
+for u in amd intel; do
+    if [[ -f "/boot/$u-ucode.img" ]]; then cp "/boot/$u-ucode.img" "$new/"; initrd+=" $rel/$u-ucode.img"; fi
+done
+# The options this start used, minus the splash
+args=
+for a in $(</proc/cmdline); do
+    case "$a" in BOOT_IMAGE=*|initrd=*|quiet|splash|plymouth.enable=*) ;; *) args+=" $a" ;; esac
+done
+# Shown only while this kernel's modules are still installed (checked by GRUB itself)
+root_uuid="$(findmnt -no UUID /)"
+mods="$(grub-mkrelpath "/usr/lib/modules/$kver")"
+cat >"$new/entry.cfg" <<EOF
+search --no-floppy --fs-uuid --set=evergreen_root $root_uuid
+if [ -f (\$evergreen_root)$mods/pkgbase ]; then
+	menuentry 'EndeavourOS, last working setup' --class safe --class os --id evergreen-safe {
+		search --no-floppy --fs-uuid --set=root $(findmnt -no UUID -T /boot)
+		linux $rel/vmlinuz$args plymouth.enable=0
+		initrd$initrd $rel/initramfs.img
+	}
+fi
+EOF
+grub-script-check "$new/entry.cfg"
+echo "$kver" >"$new/version"
+sync
+rm -rf "$dir"
+mv "$new" "$dir"
+echo "Kept kernel $kver as the last working setup"

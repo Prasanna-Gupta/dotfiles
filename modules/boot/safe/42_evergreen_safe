@@ -1,0 +1,13 @@
+#!/bin/sh
+# Evergreen: "last working setup". The entry itself is written by evergreen-keep-working,
+# so it stays right after kernel updates without rebuilding this menu.
+set -e
+dir=/boot/evergreen-safe
+[ -f "$dir/entry.cfg" ] || exit 0
+rel="$(grub-mkrelpath "$dir")"
+cat <<EOF
+search --no-floppy --fs-uuid --set=evergreen_dev $(findmnt -no UUID -T "$dir")
+if [ -f (\$evergreen_dev)$rel/entry.cfg ]; then
+	source (\$evergreen_dev)$rel/entry.cfg
+fi
+EOF

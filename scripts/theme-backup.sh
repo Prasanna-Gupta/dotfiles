@@ -15,6 +15,7 @@ FILES=(kdeglobals kwinrc plasmarc kcminputrc kglobalshortcutsrc
        kde-material-you-colors/config.conf kitty/theme.conf kitty/glass.conf konsolerc ksplashrc
        # "data:" = under ~/.local/share, kept in the backup's data/ folder
        data:flatpak/overrides/global data:applications/org.kde.dolphin.desktop
+       data:dbus-1/services/org.kde.LogoutPrompt.service
        data:konsole/MaterialYou.colorscheme data:konsole/MaterialYouAlt.colorscheme
        "data:konsole/Profile 1.profile")
 GS=(gtk-theme icon-theme cursor-theme)

@@ -1,0 +1,7 @@
+[Unit]
+Description=Restart once into %i
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/sudo -n /usr/local/bin/evergreen-next-boot %i
+ExecStart=/usr/bin/busctl --user call org.kde.Shutdown /Shutdown org.kde.Shutdown logoutAndReboot

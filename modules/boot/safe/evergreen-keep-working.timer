@@ -1,0 +1,8 @@
+[Unit]
+Description=Three minutes in, this start counts as working
+
+[Timer]
+OnBootSec=3min
+
+[Install]
+WantedBy=timers.target

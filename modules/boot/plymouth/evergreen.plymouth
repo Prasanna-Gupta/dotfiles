@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Evergreen
+Description=Your wallpaper, darkened, with a progress bar
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/evergreen
+ScriptFile=/usr/share/plymouth/themes/evergreen/evergreen.script

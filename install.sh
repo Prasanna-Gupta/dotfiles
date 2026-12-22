@@ -11,7 +11,10 @@
 #   evergreen the Night forest look: top bar, dock, launcher, wallpaper (saves your theme first)
 #   look      matching theme stack (Breeze/Papirus/borderless, Flatpak too) — changes your theme choices
 #   tiling    Krohnkite auto-tiling + conflict-free shortcuts
-#   boot      Plymouth splash + GRUB background from your wallpaper (rebuilds initramfs)
+#   screens   only the Night forest lock and logout screens (part of evergreen)
+#   login     login screen that looks like the lock screen (login-undo reverts)
+#   boot      boot menu + splash from your wallpaper, keeps a known-good entry (boot-undo reverts)
+#   boot-wallpaper  redo the boot menu and splash for the current wallpaper
 #   panel     replace your panels with the minimal floating panel (backs up first)
 #   apps      install your app list (packages/apps.txt)
 #   cleanup   remove HyDE/old-theme leftovers (packages/remove.txt), asks first
@@ -29,7 +32,7 @@ for a in "$@"; do
     case "$a" in
         --dry-run) export DRY_RUN=true ;;
         --yes|-y)  export ASSUME_YES=true ;;
-        -h|--help) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         all)       mods+=("${ALL[@]}") ;;
         *)         mods+=("$a") ;;
     esac
@@ -64,6 +67,11 @@ for m in "${mods[@]}"; do
         nvidia)    bash "$DOTFILES/modules/nvidia/setup.sh" ;;
         system)    bash "$DOTFILES/modules/system/setup.sh" ;;
         boot)      bash "$DOTFILES/modules/boot/setup.sh" ;;
+        screens)   bash "$DOTFILES/modules/evergreen/screens.sh" ;;
+        login)     bash "$DOTFILES/modules/login/setup.sh" ;;
+        login-undo) bash "$DOTFILES/modules/login/setup.sh" undo ;;
+        boot-wallpaper) bash "$DOTFILES/modules/boot/setup.sh" --wallpaper ;;
+        boot-undo) bash "$DOTFILES/modules/boot/undo.sh" ;;
         wayland)   bash "$DOTFILES/modules/wayland/setup.sh" ;;
         asus)      bash "$DOTFILES/modules/asus/setup.sh" ;;
         tiling)    bash "$DOTFILES/modules/tiling/setup.sh" ;;
