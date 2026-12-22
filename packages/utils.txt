@@ -2,6 +2,7 @@
 fzf            # fuzzy finder: Ctrl+T files, Alt+C dirs, fuzzy Tab completion (fzf-tab)
 zsh-history-substring-search  # Up/Down searches history for what you typed
 neovim         # $EDITOR (starter config: ./install.sh editor)
+tree-sitter-cli  # builds syntax highlighting for Neovim
 expac          # used by the pkgsize alias
 atuin          # searchable shell history: Ctrl+R
 zoxide         # `z proj` jumps to ~/Projects/...

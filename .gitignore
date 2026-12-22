@@ -11,3 +11,6 @@ local/
 __pycache__/
 *.pyc
 *.bak.*
+
+# Written by Neovim on first launch (the config folder is a link into this repo)
+modules/editor/nvim/lazy-lock.json
