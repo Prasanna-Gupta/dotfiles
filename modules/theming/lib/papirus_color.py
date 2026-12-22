@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Map an accent hex colour to the closest papirus-folders colour name.
+"""Map an accent hex colour to the closest folder colour of an icon pack.
 
-Usage: papirus_color.py '#a7cda8'  ->  green
+Usage: papirus_color.py '#a7cda8'           ->  green   (papirus-folders)
+       papirus_color.py '#116b57' gruvbox   ->  green   (Gruvbox Plus)
 Compares hue in OKLCh (perceptual), so pastel Material You accents still
 land on the right family. Very low-chroma accents map to grey/bluegrey.
 """
@@ -14,6 +15,17 @@ PAPIRUS = {
     "teal": "#16a085", "cyan": "#00bcd4", "darkcyan": "#45abb7",
     "blue": "#5294e2", "indigo": "#5c6bc0", "violet": "#7e57c2",
     "magenta": "#ca71df", "pink": "#f06292",
+}
+
+# Main colour of each Gruvbox Plus folder. Several are muted, so chroma counts more.
+GRUVBOX = {
+    "blue": "#83a598", "caramel": "#b57614", "citron": "#98971a",
+    "firebrick": "#cc241d", "gold": "#d79921", "green": "#427b58",
+    "highland": "#689d6a", "jade": "#458588", "lavender": "#d3869b",
+    "lime": "#b8bb26", "olive": "#79740e", "orange": "#d65d0e",
+    "pistachio": "#8ec07c", "pumpkin": "#fe8019", "purple": "#8f3f71",
+    "red": "#9d0006", "rust": "#af3a03", "sapphire": "#076678",
+    "tomato": "#fb4934", "violet": "#b16286", "yellow": "#fabd2f",
 }
 
 
@@ -35,21 +47,24 @@ def oklch(hex_):
     return L, math.hypot(a, bb), math.degrees(math.atan2(bb, a)) % 360
 
 
-def closest(accent):
+def closest(accent, palette=PAPIRUS, chroma_weight=60, neutral="bluegrey"):
     L, C, H = oklch(accent)
     if C < 0.03:                       # essentially grey
-        return "bluegrey" if 200 < H < 280 else "grey"
+        return neutral if 200 < H < 280 else "grey"
     best, best_d = None, 1e9
-    for name, ref in PAPIRUS.items():
+    for name, ref in palette.items():
         rl, rc, rh = oklch(ref)
         dh = min(abs(H - rh), 360 - abs(H - rh))
-        d = dh + 60 * abs(C - rc) + 20 * abs(L - rl)
+        d = dh + chroma_weight * abs(C - rc) + 20 * abs(L - rl)
         if d < best_d:
             best, best_d = name, d
     return best
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit("usage: papirus_color.py '#rrggbb'")
-    print(closest(sys.argv[1]))
+    if len(sys.argv) not in (2, 3):
+        sys.exit("usage: papirus_color.py '#rrggbb' [gruvbox]")
+    if sys.argv[2:] == ["gruvbox"]:
+        print(closest(sys.argv[1], GRUVBOX, 400, "grey"))
+    else:
+        print(closest(sys.argv[1]))

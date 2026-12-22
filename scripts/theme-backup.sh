@@ -11,6 +11,7 @@ FILES=(kdeglobals kwinrc plasmarc kcminputrc kglobalshortcutsrc
        plasma-org.kde.plasma.desktop-appletsrc plasmashellrc
        gtk-3.0/settings.ini gtk-4.0/settings.ini
        gtk-4.0/gtk.css gtk-4.0/gtk-dark.css kscreenlockerrc
+       klassy/klassyrc klassy/windecopresetsrc
        kde-material-you-colors/config.conf
        # "data:" = under ~/.local/share, kept in the backup's data/ folder
        data:flatpak/overrides/global data:applications/org.kde.dolphin.desktop

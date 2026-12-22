@@ -32,3 +32,16 @@ if [[ -f "$rasi" && "$bg" =~ ^#[0-9a-fA-F]{6}$ && "$fg" =~ ^#[0-9a-fA-F]{6}$ ]];
     sed -i -E "s/^( *accent:).*/\1 $bg;/; s/^( *on-accent:).*/\1 $fg;/" "$rasi"
     echo "Launcher highlight: $bg"
 fi
+
+# Active desktop dot in the top bar (modules/evergreen/pager.sh)
+p="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["primary"])' "$STATE_DIR/colors.json" 2>/dev/null || true)"
+if [[ "$p" =~ ^#[0-9a-fA-F]{6}$ ]] && grep -qs 'plugin=org.dhruv8sh.kara' "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc"; then
+    qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "
+        panels().forEach(function (bar) {
+            bar.widgets('org.dhruv8sh.kara').forEach(function (w) {
+                w.currentConfigGroup = ['appearance'];
+                w.writeConfig('altColor', '$p');
+                w.reloadConfig();
+            });
+        });" >/dev/null && echo "Desktop dots: $p"
+fi

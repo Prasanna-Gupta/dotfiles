@@ -1,2 +1,3 @@
 # Night forest look (./install.sh evergreen) — on top of core.txt
 rofi                   # launcher; needs 2.0+ for native Wayland
+plasma6-applets-kara   # desktop switcher as dots in the top bar

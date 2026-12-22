@@ -71,8 +71,13 @@ if [[ "$DRY_RUN" != true && -f /usr/share/applications/org.kde.dolphin.desktop ]
     have kbuildsycoca6 && { kbuildsycoca6 >/dev/null 2>&1 || true; }
 fi
 
+# Window buttons and icons (after look.sh, which sets its own)
+bash "$E/buttons.sh"
+bash "$E/icons.sh"
+
 # Bar + dock
 bash "$DOTFILES/modules/kde/panel.sh" "$E/panels.js"
+bash "$E/pager.sh"
 
 log "Night forest applied. Log out and back in once for Meta+Space and window borders."
 info "Undo everything: ./scripts/theme-backup.sh restore"
