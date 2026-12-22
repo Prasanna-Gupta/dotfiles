@@ -60,7 +60,7 @@ your wallpaper as its header. Windows get three coloured dots (Klassy), apps use
 Plus, and the desktops are small dots in the bar. Surfaces are dark frosted glass with one accent taken from the
 wallpaper. Change the wallpaper and the launcher, terminal, folders and login screen follow.
 
-**Glass:** the bar, dock, popups, kitty, Konsole, menus and Dolphin's frame are 90% near-black with the
+**Glass:** the bar, dock, popups, kitty, Konsole, menus and Dolphin's frame are 80% near-black with the
 wallpaper blurred behind. Change `GLASS_OPACITY` in `modules/evergreen/glass.conf` (100 = solid), then run
 `modules/evergreen/glass.sh`. The launcher stays solid because KWin cannot blur behind rofi.
 

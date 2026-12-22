@@ -19,6 +19,7 @@ glass=true; ((GLASS_OPACITY == 100)) && glass=false
 kwrite kwinrc Plugins blurEnabled true
 kwrite kwinrc Effect-blur BlurStrength "$GLASS_BLUR"
 kwrite kwinrc Effect-blur NoiseStrength "$GLASS_NOISE"
+kwrite kwinrc Effect-blur Saturation "$GLASS_COLOR"
 
 # ── Terminals ────────────────────────────────────────────────────────────────
 # kitty.conf includes this after the wallpaper colours, so it survives a new wallpaper
