@@ -1,4 +1,5 @@
 {
+  "accent": "{{colors.primary.light.hex}}",
   "primary": "{{colors.primary.dark.hex}}",
   "on_primary": "{{colors.on_primary.dark.hex}}",
   "primary_container": "{{colors.primary_container.dark.hex}}",

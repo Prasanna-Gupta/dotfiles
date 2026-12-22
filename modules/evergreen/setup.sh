@@ -37,12 +37,17 @@ have kbuildsycoca6 && run kbuildsycoca6 >/dev/null 2>&1 || true
 
 # Wallpaper. Its first Material You colour is the teal sky; ncolor=1 picks the forest green.
 KMY="$HOME/.config/kde-material-you-colors/config.conf"
+# Spec 2021 is the one matugen uses, so KDE, kitty and the launcher share surfaces.
+# Konsole is solid like kitty.
 if [[ -f "$KMY" ]]; then
-    if grep -q '^ncolor' "$KMY"; then
-        run sed -i 's/^ncolor *=.*/ncolor = 1/' "$KMY"
-    else
-        run sed -i '/^\[CUSTOM\]/a ncolor = 1' "$KMY"
-    fi
+    for kv in "ncolor = 1" "spec_version = 2021" "konsole_opacity = 100" "konsole_opacity_dark = 100"; do
+        key="${kv%% *}"
+        if grep -q "^$key *=" "$KMY"; then
+            run sed -i "s/^$key *=.*/$kv/" "$KMY"
+        else
+            run sed -i "/^\[CUSTOM\]/a $kv" "$KMY"
+        fi
+    done
 else
     warn "No kde-material-you-colors config — run ./install.sh kde, then this again"
 fi
@@ -50,6 +55,20 @@ if have plasma-apply-wallpaperimage; then
     run plasma-apply-wallpaperimage "$DOTFILES/wallpapers/night-forest.png"
 else
     warn "Set the wallpaper yourself: wallpapers/night-forest.png"
+fi
+
+# One accent for KDE and the launcher: theming hook 08 sets it
+kwrite kdeglobals General accentColorFromWallpaper false
+
+# Lock screen
+for key in Image PreviewImage; do
+    kwrite kscreenlockerrc "Greeter/Wallpaper/org.kde.image/General" "$key" "file://$DOTFILES/wallpapers/night-forest.png"
+done
+
+# Files icon in the dock: use the folder icon, which follows the folder colour
+if [[ "$DRY_RUN" != true && -f /usr/share/applications/org.kde.dolphin.desktop ]]; then
+    sed 's/^Icon=.*/Icon=folder/' /usr/share/applications/org.kde.dolphin.desktop >"$APPS/org.kde.dolphin.desktop"
+    have kbuildsycoca6 && { kbuildsycoca6 >/dev/null 2>&1 || true; }
 fi
 
 # Bar + dock

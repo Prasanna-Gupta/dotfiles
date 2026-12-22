@@ -6,11 +6,19 @@
 set -euo pipefail
 ROOT="${XDG_STATE_HOME:-$HOME/.local/state}/prasanna/theme-backups"
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 FILES=(kdeglobals kwinrc plasmarc kcminputrc kglobalshortcutsrc
        plasma-org.kde.plasma.desktop-appletsrc plasmashellrc
        gtk-3.0/settings.ini gtk-4.0/settings.ini
-       kde-material-you-colors/config.conf)
+       gtk-4.0/gtk.css gtk-4.0/gtk-dark.css kscreenlockerrc
+       kde-material-you-colors/config.conf
+       # "data:" = under ~/.local/share, kept in the backup's data/ folder
+       data:flatpak/overrides/global data:applications/org.kde.dolphin.desktop
+       data:konsole/MaterialYou.colorscheme data:konsole/MaterialYouAlt.colorscheme)
 GS=(gtk-theme icon-theme cursor-theme)
+
+live() { case "$1" in data:*) echo "$DATA/${1#data:}" ;; *) echo "${CFG:?}/$1" ;; esac; }
+kept() { case "$1" in data:*) echo "$dir/data/${1#data:}" ;; *) echo "$dir/$1" ;; esac; }
 
 case "${1:-}" in
 save)
@@ -18,9 +26,9 @@ save)
     mkdir -p "$dir"
     : >"$dir/.missing"
     for f in "${FILES[@]}"; do
-        if [[ -f "$CFG/$f" ]]; then
-            mkdir -p "$dir/$(dirname "$f")"
-            cp -L "$CFG/$f" "$dir/$f"
+        if [[ -f "$(live "$f")" ]]; then
+            mkdir -p "$(dirname "$(kept "$f")")"
+            cp -L "$(live "$f")" "$(kept "$f")"
         else
             echo "$f" >>"$dir/.missing"
         fi
@@ -37,13 +45,13 @@ restore)
     # plasmashell writes its layout on exit, so stop it before copying
     command -v kquitapp6 >/dev/null && kquitapp6 plasmashell 2>/dev/null && sleep 2
     for f in "${FILES[@]}"; do
-        if [[ -f "$dir/$f" ]]; then
-            mkdir -p "$CFG/$(dirname "$f")"
-            cp "$dir/$f" "$CFG/$f"
+        if [[ -f "$(kept "$f")" ]]; then
+            mkdir -p "$(dirname "$(live "$f")")"
+            cp "$(kept "$f")" "$(live "$f")"
         fi
     done
     # files that did not exist before the change
-    while IFS= read -r f; do rm -f "${CFG:?}/$f"; done <"$dir/.missing"
+    while IFS= read -r f; do rm -f "$(live "$f")"; done <"$dir/.missing"
     if [[ -f "$dir/.gsettings" ]]; then
         while read -r k v; do gsettings set org.gnome.desktop.interface "$k" "$v" || true; done <"$dir/.gsettings"
     fi

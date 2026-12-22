@@ -20,6 +20,19 @@ kwrite gtk-4.0/settings.ini Settings gtk-theme-name Breeze
 have gsettings && run gsettings set org.gnome.desktop.interface gtk-theme Breeze || true
 have gsettings && run gsettings set org.gnome.desktop.interface icon-theme Papirus-Dark || true
 
+# GTK 4 / libadwaita ignore the theme name; an old theme's gtk.css would win.
+# Anything replaced here is in the theme backup (scripts/theme-backup.sh).
+GTK4="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0"
+if [[ "$DRY_RUN" != true ]]; then
+    mkdir -p "$GTK4"
+    if ! grep -qs 'prasanna-os:generated' "$GTK4/gtk.css"; then
+        for f in gtk.css gtk-dark.css; do
+            [[ -e "$GTK4/$f" || -L "$GTK4/$f" ]] && mv "$GTK4/$f" "$GTK4/$f.bak.$(date +%Y%m%d-%H%M%S)"
+        done
+    fi
+    cp "$DOTFILES/modules/kde/gtk4.css" "$GTK4/gtk.css"
+fi
+
 # ── Window decorations: borderless, three buttons on the right ───────────────
 deco_lib=org.kde.breeze; deco_theme=Breeze
 if find /usr/lib/qt6/plugins -iname '*klassy*' 2>/dev/null | grep -q .; then
@@ -40,6 +53,7 @@ if have flatpak; then
         --filesystem=xdg-config/fontconfig:ro \
         --filesystem=/usr/share/icons:ro --filesystem=xdg-data/icons:ro \
         --env=XCURSOR_THEME=Bibata-Modern-Ice --env=XCURSOR_SIZE=24 \
+        --unset-env=GTK_THEME --env=ICON_THEME=Papirus-Dark \
         --env=XCURSOR_PATH=/run/host/user-share/icons:/run/host/share/icons:/usr/share/icons
     log "Flatpak apps share your theme, icons, cursor and fonts"
 fi
