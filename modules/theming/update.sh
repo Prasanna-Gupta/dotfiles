@@ -40,7 +40,8 @@ for hook in "$ROOT"/hooks/[0-9]*.sh; do
 done
 
 if ((${#FAILED[@]})); then
-    notify-send -u critical -a "Prasanna OS" "Theme sync failed" \
+    # A critical notification can block until someone dismisses it, so never wait for it
+    timeout 3 notify-send -u critical -a "Prasanna OS" "Theme sync failed" \
         "${FAILED[*]}\nLog: ${LOG/#$HOME/\~}" 2>/dev/null
     exit 1
 fi

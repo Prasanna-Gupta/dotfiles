@@ -67,16 +67,32 @@ symlink() {
     log "Linked ${dst/#$HOME/\~}"
 }
 
-# pkg_install LISTFILE — installs uncommented lines with yay (--needed)
+# pkg_install LISTFILE — installs what is missing from the uncommented lines.
+# Repo packages go in together and must succeed. AUR packages are built one by one:
+# a broken one is reported at the end instead of stopping the whole install.
 pkg_install() {
-    local list="$1"
+    local list="$1" p
+    local pkgs=() repo=() aur=() flags=(-S --needed)
     have yay || { err "yay not found — install it first (see README)"; return 1; }
     mapfile -t pkgs < <(grep -vE '^\s*(#|$)' "$list" | awk '{print $1}')
     [[ ${#pkgs[@]} -eq 0 ]] && return 0
-    local flags=(-S --needed)
+    mapfile -t pkgs < <(pacman -T "${pkgs[@]}" || true)     # only what is not installed yet
+    [[ ${#pkgs[@]} -eq 0 ]] && { log "Already installed: $(basename "$list")"; return 0; }
     [[ "$ASSUME_YES" == true ]] && flags+=(--noconfirm)
-    info "Installing from $(basename "$list"): ${pkgs[*]}"
-    run yay "${flags[@]}" "${pkgs[@]}"
+    for p in "${pkgs[@]}"; do
+        if pacman -Sp "$p" &>/dev/null; then repo+=("$p"); else aur+=("$p"); fi
+    done
+    if ((${#repo[@]})); then
+        info "Installing from $(basename "$list"): ${repo[*]}"
+        run yay "${flags[@]}" "${repo[@]}"
+    fi
+    for p in "${aur[@]}"; do
+        info "Installing from the AUR: $p"
+        run yay "${flags[@]}" "$p" && continue
+        warn "$p could not be installed — carrying on without it"
+        [[ -n "${PKG_FAILED:-}" ]] && echo "$p" >>"$PKG_FAILED"
+    done
+    return 0
 }
 
 pkg_installed() { pacman -Qq "$1" &>/dev/null; }

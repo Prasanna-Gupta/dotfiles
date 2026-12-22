@@ -29,7 +29,7 @@ vm.watermark_scale_factor = 125
 CONF
 run sudo systemctl daemon-reload
 run sudo systemctl start systemd-zram-setup@zram0.service || warn "zram starts on next boot"
-run sudo sysctl --system >/dev/null
+run sudo sysctl -q -p /etc/sysctl.d/99-prasanna-zram.conf || warn "Kernel settings apply on next boot"
 log "zram swap on"
 
 # ── SSD trim weekly ──────────────────────────────────────────────────────────

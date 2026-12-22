@@ -89,7 +89,9 @@ picks an odd accent.
 git clone https://github.com/Prasanna-Gupta/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 ./install.sh --dry-run all     # preview
+yay -Syu                       # bring a fresh system up to date first
 ./install.sh all               # do it
+./install.sh evergreen         # the Night forest look (run it inside Plasma)
 ./scripts/doctor.sh            # verify
 ```
 
@@ -101,7 +103,7 @@ Opt-in extras (not in `all`): `evergreen` (the Night forest look, below), `look`
 **Coming from v1?** Read [docs/MIGRATION.md](docs/MIGRATION.md) first. One command keeps your desktop intact during the switch.
 
 ### Prerequisites
-- `yay`
+- `yay` (EndeavourOS has it)
 - Optional: [SilentSDDM](https://github.com/uiriansan/SilentSDDM) for the synced login screen (everything else works without it)
 - Optional: Krohnkite (System Settings → KWin Scripts → Get New) for tiling
 
@@ -112,7 +114,7 @@ install.sh              entry point (modules, --dry-run, --yes)
 lib/common.sh           shared helpers (symlink, kwrite, run)
 packages/               core · utils · asus · snapshots · apps (opt-in) · remove
 modules/
-  theming/              update.sh + hooks/01-06 + templates/ + lib/ (python helpers)
+  theming/              daemon.sh (starts the colour engine) + update.sh + hooks/01-06 + templates/ + lib/ (python helpers)
   kde/                  apply.sh (kwriteconfig6 keys), panel.js, look-and-feel/
   shell/                zshrc, aliases.zsh, starship.toml.tmpl, gitconfig
   terminal/kitty/       kitty.conf

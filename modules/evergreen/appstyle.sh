@@ -20,7 +20,7 @@ done
 # Invisible settings window: still running after 4 s (exit 124) means the style works
 rc=0
 QT_QPA_PLATFORM=offscreen QT_STYLE_OVERRIDE=Darkly timeout 4 kcmshell6 kcm_kwinoptions >/dev/null 2>&1 || rc=$?
-if ldd "$so" | grep -q 'not found' || [[ $rc -ne 124 ]]; then
+if grep -q 'not found' <<<"$(ldd "$so")" || [[ $rc -ne 124 ]]; then
     err "Darkly does not run on this system (code $rc) — using Breeze"
     kwrite kdeglobals KDE widgetStyle Breeze
     exit 1

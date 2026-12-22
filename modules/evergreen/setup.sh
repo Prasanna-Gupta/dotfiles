@@ -82,9 +82,13 @@ bash "$E/buttons.sh"
 bash "$E/appstyle.sh" || true
 bash "$E/icons.sh"
 
+# Colours for the new wallpaper and icons
+bash "$DOTFILES/modules/theming/daemon.sh"
+
 # Bar + dock
-bash "$DOTFILES/modules/kde/panel.sh" "$E/panels.js"
+# Dots first: a widget swapped into a brand-new bar ends up before the launcher button
 bash "$E/pager.sh"
+bash "$DOTFILES/modules/kde/panel.sh" "$E/panels.js"
 
 # Dark frosted glass, last: it changes the bar, dock, app style and title bars set above
 bash "$E/glass.sh"

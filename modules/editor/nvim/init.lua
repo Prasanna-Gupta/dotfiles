@@ -89,11 +89,21 @@ require("lazy").setup({
       { "<leader>r", "<cmd>Telescope oldfiles<CR>", desc = "Recent files" },
     } },
 
-  { "nvim-treesitter/nvim-treesitter", build = ":TSUpdate", main = "nvim-treesitter.configs",
-    event = { "BufReadPost", "BufNewFile" },
-    opts = { auto_install = true, highlight = { enable = true }, indent = { enable = true },
-      ensure_installed = { "bash", "lua", "python", "javascript", "typescript", "json", "toml",
-        "yaml", "markdown", "java", "c", "cpp" } } },
+  -- The rewritten plugin (branch main): parsers are built with the tree-sitter command
+  { "nvim-treesitter/nvim-treesitter", branch = "main", build = ":TSUpdate", lazy = false,
+    config = function()
+      local ts = require("nvim-treesitter")
+      -- An older checkout has no install(); run :Lazy update once to switch it
+      if ts.install and vim.fn.executable("tree-sitter") == 1 then
+        ts.install({ "bash", "lua", "python", "javascript", "typescript", "json", "toml",
+          "yaml", "markdown", "java", "c", "cpp" })
+      end
+      vim.api.nvim_create_autocmd("FileType", { callback = function(ev)
+        if pcall(vim.treesitter.start, ev.buf) and ts.indentexpr then
+          vim.bo[ev.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+        end
+      end })
+    end },
 
   { "lewis6991/gitsigns.nvim", event = "BufReadPre", opts = {} },
 

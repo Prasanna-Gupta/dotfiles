@@ -1,3 +1,5 @@
 # Night forest look (./install.sh evergreen) — on top of core.txt
 rofi                   # launcher; needs 2.0+ for native Wayland
-darkly-git             # application style
+darkly                 # application style
+klassy                 # window borders with the coloured dots
+unzip                  # unpacks the icon theme
