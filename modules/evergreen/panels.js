@@ -3,6 +3,26 @@
 //   dock: [pinned + running apps], hides when a window touches it
 var old = panels();
 
+// Dock pins: keep the ones already in use, else a default set.
+// writeConfig needs a real list: a comma-joined string shows as one "?" icon.
+function dockPins() {
+    for (var i = 0; i < old.length; i++) {
+        var tasks = old[i].widgets("org.kde.plasma.icontasks");
+        for (var j = 0; j < tasks.length; j++) {
+            tasks[j].currentConfigGroup = ["General"];
+            var pins = String(tasks[j].readConfig("launchers", "")).split(",").filter(Boolean);
+            if (pins.length) { return pins; }
+        }
+    }
+    var pins = ["applications:kitty.desktop", "preferred://filemanager", "preferred://browser"];
+    var editors = ["com.microsoft.VSCode.desktop", "code.desktop", "code-oss.desktop"];
+    for (var k = 0; k < editors.length; k++) {
+        if (applicationExists(editors[k])) { pins.push("applications:" + editors[k]); break; }
+    }
+    return pins;
+}
+var pins = dockPins();
+
 function add(panel, type, group, config) {
     var w = panel.addWidget(type);
     if (config) {
@@ -48,12 +68,7 @@ dock.opacity = "opaque";
 dock.lengthMode = "fit";
 dock.hiding = "dodgewindows";
 add(dock, "org.kde.plasma.icontasks", "General", {
-    launchers: [
-        "applications:kitty.desktop",
-        "preferred://filemanager",
-        "preferred://browser",
-        "applications:code.desktop"
-    ].join(",")
+    launchers: pins
 });
 
 // Remove the previous panels only after the new ones exist
