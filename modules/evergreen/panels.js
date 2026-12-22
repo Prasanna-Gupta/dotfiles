@@ -46,7 +46,12 @@ bar.maximumLength = width;
 add(bar, "org.kde.plasma.icon", "General", {
     url: "file://" + userDataPath("data") + "/applications/prasanna-launcher.desktop"
 });
-add(bar, "org.kde.plasma.pager", "General", { showWindowOutlines: false });
+// Desktop Dots (pager.sh installs it), else the stock pager
+if (knownWidgetTypes.indexOf("com.prasanna.desktopdots") >= 0) {
+    add(bar, "com.prasanna.desktopdots");
+} else {
+    add(bar, "org.kde.plasma.pager", "General", { showWindowOutlines: false });
+}
 add(bar, "org.kde.plasma.panelspacer");
 add(bar, "org.kde.plasma.digitalclock", "Appearance", {
     dateFormat: "custom",
