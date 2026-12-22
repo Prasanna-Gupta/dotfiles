@@ -18,4 +18,5 @@ yazi           # terminal file manager
 duf
 dust
 plocate
+unzip          # used by the x alias
 pacman-contrib # paccache (weekly cache cleanup timer)

@@ -18,7 +18,7 @@ fi
 pkg_install "$DOTFILES/packages/snapshots.txt"
 
 # Timeshift must be in btrfs mode; create the first snapshot (also initialises config)
-if ! sudo timeshift --list >/dev/null 2>&1 || ! sudo timeshift --list 2>/dev/null | grep -q 'Mode.*BTRFS'; then
+if ! grep -q 'Mode.*BTRFS' <<<"$(sudo timeshift --list 2>/dev/null)"; then
     info "Initialising Timeshift in BTRFS mode with a baseline snapshot…"
     run sudo timeshift --btrfs --create --comments "prasanna-os baseline" --tags D
 fi

@@ -48,6 +48,9 @@ if [[ "$DRY_RUN" != true && "${mods[*]}" != doctor ]]; then
     while true; do sudo -n true; sleep 50; kill -0 "$$" || exit; done 2>/dev/null &
 fi
 
+# AUR packages that failed to build are collected here and listed at the end
+PKG_FAILED="$(mktemp)"; export PKG_FAILED
+
 for m in "${mods[@]}"; do
     case "$m" in
         packages)
@@ -91,6 +94,11 @@ done
 
 echo
 log "Finished: ${mods[*]}"
+if [[ -s "$PKG_FAILED" ]]; then
+    warn "Not installed: $(sort -u "$PKG_FAILED" | paste -sd' ')"
+    info "Try one by hand to see why (yay -S NAME), then run the same ./install.sh command again."
+fi
+rm -f "$PKG_FAILED"
 [[ " ${mods[*]} " == *" kde "* || " ${mods[*]} " == *" wayland "* ]] && \
     info "Log out, choose 'Plasma (Wayland)' at the login screen, log back in."
 [[ " ${mods[*]} " == *" nvidia "* || " ${mods[*]} " == *" boot "* ]] && \

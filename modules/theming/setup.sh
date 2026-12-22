@@ -115,5 +115,8 @@ log "btop, yazi, lazygit, fzf and fastfetch follow the wallpaper (hook 07)"
 # Circular login avatar from ~/.face.icon (only when it exists)
 [[ -f "$HOME/.face.icon" ]] && run bash "$DOTFILES/scripts/set-avatar.sh"
 
+# First install: no colours exist yet; modules/theming/daemon.sh runs the hooks once they do
+[[ -f "${XDG_DATA_HOME:-$HOME/.local/share}/color-schemes/MaterialYouDark.colors" ]] || {
+    info "No wallpaper colours yet — the kde and evergreen modules generate them"; exit 0; }
 info "Running the pipeline once…"
 run "$HOME/.local/bin/prasanna-theme" || warn "Pipeline reported a failure — see: prasanna-theme logs (doctor)"

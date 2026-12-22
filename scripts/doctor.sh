@@ -26,7 +26,7 @@ failed_sys="$(systemctl --failed --no-legend 2>/dev/null | wc -l)"; failed_usr="
 
 step "Theme engine"
 systemctl --user is-active -q prasanna-theme.path && pass "Wallpaper watcher active" || fail "prasanna-theme.path inactive → systemctl --user enable --now prasanna-theme.path"
-pgrep -f kde-material-you-colors >/dev/null && pass "kde-material-you-colors running" || fail "kde-material-you-colors not running (enable it in its widget / autostart)"
+pgrep -f kde-material-you-colors >/dev/null && pass "kde-material-you-colors running" || fail "kde-material-you-colors not running → ./install.sh kde"
 if [[ -f "$STATE/accent.env" ]]; then
     # shellcheck disable=SC1091
     source "$STATE/accent.env"; pass "Accent: $ACCENT"

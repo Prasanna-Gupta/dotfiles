@@ -39,7 +39,7 @@ fi
 
 # ── Window decorations: borderless, three buttons on the right ───────────────
 deco_lib=org.kde.breeze; deco_theme=Breeze
-if find /usr/lib/qt6/plugins -iname '*klassy*' 2>/dev/null | grep -q .; then
+if [[ -e /usr/lib/qt6/plugins/org.kde.kdecoration3/org.kde.klassy.so ]]; then
     deco_lib=org.kde.klassy; deco_theme=Klassy
 fi
 kwrite kwinrc org.kde.kdecoration2 library "$deco_lib"

@@ -82,6 +82,9 @@ bash "$E/buttons.sh"
 bash "$E/appstyle.sh" || true
 bash "$E/icons.sh"
 
+# Colours for the new wallpaper and icons
+bash "$DOTFILES/modules/theming/daemon.sh"
+
 # Bar + dock
 bash "$DOTFILES/modules/kde/panel.sh" "$E/panels.js"
 bash "$E/pager.sh"

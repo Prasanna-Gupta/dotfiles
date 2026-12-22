@@ -71,7 +71,7 @@ kwrite dolphinrc "MainWindow/Toolbar mainToolBar" ToolButtonStyle IconOnly
 
 # Material You: keep accent from wallpaper, slightly more colourful surfaces
 kwrite kdeglobals General accentColorFromWallpaper true
-mkdir -p "$HOME/.config/kde-material-you-colors"
+run mkdir -p "$HOME/.config/kde-material-you-colors"
 [[ -f "$HOME/.config/kde-material-you-colors/config.conf" ]] || \
     run cp "$DOTFILES/modules/kde/material-you.conf" "$HOME/.config/kde-material-you-colors/config.conf"
 
@@ -82,4 +82,5 @@ symlink "$DOTFILES/modules/fontconfig/fonts.conf" "$HOME/.config/fontconfig/font
 if have qdbus6; then
     run qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
 fi
+bash "$DOTFILES/modules/theming/daemon.sh"
 log "KDE settings applied (log out/in once for fonts + decorations everywhere)"

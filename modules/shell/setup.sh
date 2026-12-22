@@ -38,8 +38,12 @@ elif [[ -f "$st" ]] && ! grep -q 'prasanna-os:generated' "$st"; then
 fi
 
 if [[ "$(basename "${SHELL:-}")" != zsh ]] && have zsh; then
-    run chsh -s "$(command -v zsh)"
-    log "Default shell → zsh (takes effect next login)"
+    # Through sudo: plain chsh asks for the password again, and a typo would stop the install
+    if run sudo chsh -s "$(command -v zsh)" "$USER"; then
+        log "Default shell → zsh (takes effect next login)"
+    else
+        warn "Could not change the default shell — run: chsh -s $(command -v zsh)"
+    fi
 fi
 have atuin && [[ ! -f "$HOME/.local/share/atuin/history.db" ]] && run atuin import zsh >/dev/null 2>&1 || true
 run systemctl enable --now paccache.timer 2>/dev/null || run sudo systemctl enable --now paccache.timer
