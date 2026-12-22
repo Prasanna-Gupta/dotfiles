@@ -1,0 +1,30 @@
+// Evergreen boot splash, put together by modules/boot/setup.sh:
+// 1-common + one 2-scene + 3-text. The scene is drawn for 1920x1080 and scaled to cover
+// the screen, so the boot menu, this and the login screen line up.
+W = Window.GetWidth(); H = Window.GetHeight();
+S = Math.Max(W / 1920, H / 1080);
+OX = (W - 1920 * S) / 2; OY = (H - 1080 * S) / 2;
+
+fun place(name, x, y, z) {
+    local.image = Image(name);
+    if (S != 1) image = image.Scale(image.GetWidth() * S, image.GetHeight() * S);
+    local.sprite = Sprite(image);
+    sprite.SetPosition(OX + x * S, OY + y * S, z);
+    return sprite;
+}
+
+mode = Plymouth.GetMode();
+stopping = (mode == "shutdown" || mode == "reboot");
+// Progress bar: updates always, starting up only without the moon
+bar.track = place("track.png", 800, 1000, 40);
+bar.track.SetOpacity(0);
+bar.sprite = Sprite();
+bar.source = Image("fill.png");
+fun show_bar(part) {
+    local.width = Math.Int(320 * S * part);
+    if (width < 1) width = 1;
+    bar.track.SetOpacity(1);
+    bar.sprite.SetImage(bar.source.Scale(width, Math.Int(6 * S)));
+    bar.sprite.SetPosition(OX + 800 * S, OY + 1000 * S, 41);
+}
+

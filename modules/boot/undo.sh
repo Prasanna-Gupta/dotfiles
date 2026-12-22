@@ -12,7 +12,7 @@ run sudo systemctl disable --now evergreen-keep-working.timer || true
 run sudo rm -f /etc/systemd/system/evergreen-keep-working.service /etc/systemd/system/evergreen-keep-working.timer \
     /usr/local/bin/evergreen-keep-working /etc/mkinitcpio.conf.d/zz-evergreen-plymouth.conf /etc/grub.d/42_evergreen_safe \
     /etc/sudoers.d/evergreen-next-boot /usr/local/bin/evergreen-next-boot
-run rm -f "${XDG_STATE_HOME:-$HOME/.local/state}/prasanna/NextBoot.qml" "$HOME/.config/systemd/user/evergreen-next-boot@.service"
+run rm -f "${XDG_STATE_HOME:-$HOME/.local/state}/prasanna/"{NextBoot.qml,boot-wallpaper,boot-wallpaper-told} "$HOME/.config/systemd/user/evergreen-next-boot@.service"
 if sudo test -f "$BACKUP/plymouthd.conf"; then
     run sudo cp -a "$BACKUP/plymouthd.conf" /etc/plymouth/plymouthd.conf
 else

@@ -11,6 +11,9 @@
 #   - the EFI partition is never touched (no grub-install), so Windows and
 #     BitLocker see no change
 # Undo: ./install.sh boot-undo
+#
+# ./install.sh boot-wallpaper runs this with --wallpaper: only the pictures and the
+# splash are remade for the current wallpaper, the menu entries stay as they are.
 set -euo pipefail
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # shellcheck source=../../lib/common.sh
@@ -23,7 +26,12 @@ THEME=/usr/share/plymouth/themes/evergreen
 DROPIN=/etc/mkinitcpio.conf.d/zz-evergreen-plymouth.conf
 GRUB_CFG=/boot/grub/grub.cfg
 
-step "Boot look (GRUB + Plymouth)"
+ART_ONLY=false; [[ "${1:-}" != --wallpaper ]] || ART_ONLY=true
+
+if $ART_ONLY; then step "Boot screens: match the wallpaper"; else step "Boot look (GRUB + Plymouth)"; fi
+if $ART_ONLY && [[ ! -d /boot/grub/themes/evergreen || ! -d "$THEME" ]]; then
+    err "The boot look is not installed yet. Run ./install.sh boot"; exit 1
+fi
 if [[ ! -f /etc/default/grub || ! -d /boot/grub ]]; then
     err "GRUB not found. This module only supports GRUB."; exit 1
 fi
@@ -33,13 +41,34 @@ base="$(<"/usr/lib/modules/$kver/pkgbase")"
 kernel="/boot/vmlinuz-$base"; image="/boot/initramfs-$base.img"
 sudo test -f "$kernel" -a -f "$image" || { err "Expected $kernel and $image"; exit 1; }
 if (( $(df --output=avail -m /boot | tail -1) < 1024 )); then err "Less than 1 GB free on /boot"; exit 1; fi
-pkg_install "$DOTFILES/packages/boot.txt"
+$ART_ONLY || pkg_install "$DOTFILES/packages/boot.txt"
 if [[ "$DRY_RUN" == true ]]; then
     info "Would keep $kernel and $image in $SAFE, install both themes, rebuild and check $image, then rewrite $GRUB_CFG"
     exit 0
 fi
 
+# ── Pictures. Night forest has its own moonrise scene; any other wallpaper gets a
+#    dark copy of itself, its accent and a progress bar ───────────────────────
+art="$(mktemp -d)"; trap 'rm -rf "$art"' EXIT
+cp -R "$B/grub" "$B/plymouth" "$art/"
+wp="$STATE/wallpaper"; [[ -f "$wp" ]] || wp="$DOTFILES/wallpapers/night-forest.png"
+scene=moon
+if ! cmp -s "$wp" "$DOTFILES/wallpapers/night-forest.png"; then
+    ACCENT="$(sed -n 's/^ACCENT=//p' "$STATE/accent.env" 2>/dev/null || true)"
+    if python3 "$B/art/from_wallpaper.py" "$wp" "${ACCENT:-#3f7a54}" "$art/grub" "$art/plymouth"; then
+        scene=wallpaper
+        rm -f "$art"/plymouth/{sky,trees,moon}.png
+    elif $ART_ONLY; then
+        err "Could not make pictures from this wallpaper. Nothing was changed."; exit 1
+    else
+        warn "Could not use this wallpaper, so the boot screens get the Night forest scene"
+        rm -rf "$art/grub" "$art/plymouth"; cp -R "$B/grub" "$B/plymouth" "$art/"
+    fi
+fi
+cat "$B/splash/1-common.script" "$B/splash/2-scene-$scene.script" "$B/splash/3-text.script" >"$art/plymouth/evergreen.script"
+
 # ── 1. Keep what works now ───────────────────────────────────────────────────
+if ! $ART_ONLY; then
 if ! sudo test -d "$BACKUP"; then
     sudo mkdir -p "$BACKUP"
     for f in /etc/default/grub "$GRUB_CFG" /etc/plymouth/plymouthd.conf; do
@@ -55,11 +84,13 @@ for u in evergreen-keep-working.service evergreen-keep-working.timer; do sudo in
 sudo systemctl daemon-reload
 sudo systemctl enable evergreen-keep-working.timer
 log "Working setup kept in $SAFE ($kver)"
+fi
 
 # ── 2. Boot splash ───────────────────────────────────────────────────────────
-sudo rm -rf "$THEME"
+sudo rm -rf "$THEME.old"
+! sudo test -d "$THEME" || sudo mv "$THEME" "$THEME.old"
 sudo mkdir -p "$THEME"
-sudo install -m 644 "$B"/plymouth/* "$THEME/"
+sudo install -m 644 "$art"/plymouth/* "$THEME/"
 # UseSimpledrm: draw on the firmware's screen right away instead of waiting for NVIDIA
 write_root /etc/plymouth/plymouthd.conf <<'CONF'
 # Written by modules/boot/setup.sh
@@ -70,6 +101,9 @@ UseSimpledrm=1
 CONF
 
 undo_splash() {
+    if sudo test -d "$THEME.old"; then sudo rm -rf "$THEME"; sudo mv "$THEME.old" "$THEME"; fi
+    # The splash was already in place: only the pictures go back
+    ! $ART_ONLY || return 0
     sudo rm -f "$DROPIN"
     if sudo test -f "$BACKUP/plymouthd.conf"; then sudo cp "$BACKUP/plymouthd.conf" /etc/plymouth/plymouthd.conf; else sudo rm -f /etc/plymouth/plymouthd.conf; fi
 }
@@ -106,7 +140,7 @@ else
     undo_splash; err "No mkinitcpio or dracut found"; exit 1
 fi
 ok=true
-for need in plymouth/themes/evergreen/evergreen.script plymouth/themes/evergreen/moon.png plymouth/script.so plymouthd; do
+for need in plymouth/themes/evergreen/evergreen.script plymouth/themes/evergreen/entry.png plymouth/script.so plymouthd; do
     grep -q "$need" <<<"$files" || { err "Missing in the new boot image: $need"; ok=false; }
 done
 old_size="$(sudo stat -c %s "$SAFE/initramfs.img")"; new_size="$(sudo stat -c %s "$new")"
@@ -116,12 +150,17 @@ if [[ "$ok" != true ]]; then
     err "The new boot image did not pass the checks. The old one is still in place."; exit 1
 fi
 sudo mv "$new" "$image"
+sudo rm -rf "$THEME.old"
 log "Boot splash is in the boot image"
 
 # ── 3. Boot menu ─────────────────────────────────────────────────────────────
-sudo rm -rf /boot/grub/themes/evergreen
 sudo mkdir -p /boot/grub/themes/evergreen
-sudo cp -r "$B/grub/." /boot/grub/themes/evergreen/
+sudo cp -R "$art/grub/." /boot/grub/themes/evergreen/
+sha256sum <"$wp" >"$STATE/boot-wallpaper"   # theming hook 02 compares against this
+if $ART_ONLY; then
+    log "Boot menu and splash match your wallpaper. You will see them at the next start."
+    exit 0
+fi
 sudo install -m 755 "$B/safe/42_evergreen_safe" /etc/grub.d/42_evergreen_safe
 
 before="$(mktemp)"; cat /etc/default/grub >"$before"

@@ -41,7 +41,7 @@ so any wallpaper looks deliberate everywhere:
 | Icons | Papirus-Dark, folders recoloured to accent | ✓ |
 | Terminal | kitty, blur from KWin, fixed readable ANSI colours | chrome only |
 | CLI apps | btop, yazi, lazygit, fzf, fastfetch, Neovim | ✓ |
-| Boot menu, boot splash | Night forest scene: the moon rises as it starts (opt-in `boot`, undo with `boot-undo`) | fixed art |
+| Boot menu, boot splash | Dark wallpaper; with Night forest, the moon rises as it starts (opt-in `boot`, undo with `boot-undo`) | on `boot-wallpaper` (reminds you) |
 | Lock + logout screens | Darkened wallpaper; logout screen with Sleep, Lock, Log out, Restart, Shut down (`evergreen`) | automatic |
 | Fonts | Inter (UI) · JetBrains Mono Nerd (code) | — |
 | Cursor | Bibata Modern Ice | — |

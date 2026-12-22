@@ -1,0 +1,51 @@
+// Text over the dark treeline, clear of the moon: messages, disk checks, updates
+line.sprite = Sprite();
+fun say(text, y) {
+    local.image = Image.Text(text, 0.95, 0.91, 0.78, 1, "Inter 16");
+    line.sprite.SetImage(image);
+    line.sprite.SetPosition(W / 2 - image.GetWidth() / 2, OY + y * S, 40);
+    line.sprite.SetOpacity(1);
+}
+fun quiet() { line.sprite.SetOpacity(0); }
+
+fun display_message(text) { say(text, 880); }
+fun hide_message(text) { quiet(); }
+Plymouth.SetDisplayMessageFunction(display_message);
+Plymouth.SetHideMessageFunction(hide_message);
+
+updating = 0;
+fun boot_progress(duration, progress) {
+    if (!stopping && !updating) advance(Math.Min(progress, 1));
+}
+Plymouth.SetBootProgressFunction(boot_progress);
+
+// Offline updates
+fun system_update(percent) {
+    global.updating = 1;
+    show_bar(percent / 100);
+    advance(percent / 100);
+    say("Installing updates, " + percent + "%. Please keep the laptop on.", 950);
+}
+Plymouth.SetSystemUpdateFunction(system_update);
+
+// Password (only used if a disk is encrypted)
+entry.box = place("entry.png", 770, 915, 40);
+entry.box.SetOpacity(0);
+for (i = 0; i < 20; i++) {
+    entry.dots[i] = place("dot.png", 794 + i * 17, 938, 41);
+    entry.dots[i].SetOpacity(0);
+}
+fun password(prompt, bullets) {
+    entry.box.SetOpacity(1);
+    say(prompt, 870);
+    for (local.i = 0; i < 20; i++) {
+        if (i < bullets) entry.dots[i].SetOpacity(1); else entry.dots[i].SetOpacity(0);
+    }
+}
+fun normal() {
+    entry.box.SetOpacity(0);
+    for (local.i = 0; i < 20; i++) entry.dots[i].SetOpacity(0);
+    if (!updating) quiet();
+}
+Plymouth.SetDisplayPasswordFunction(password);
+Plymouth.SetDisplayNormalFunction(normal);

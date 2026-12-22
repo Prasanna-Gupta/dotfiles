@@ -33,3 +33,16 @@ if [[ -d "$SDDM_BG_DIR" && -w "$SDDM_BG_DIR" ]]; then
     cp -f "$wp" "$SDDM_BG_DIR/current.jpg"
     echo "SDDM background updated"
 fi
+
+# The boot screens need root and a new boot image, so only say so, once per wallpaper
+boot="$STATE_DIR/boot-wallpaper"
+if [[ -d /usr/share/plymouth/themes/evergreen ]]; then
+    now="$(sha256sum <"$wp")"
+    # No note yet means the boot look was installed with Night forest
+    shown="$(cat "$boot" 2>/dev/null || sha256sum <"$PRASANNA_THEMING/../../wallpapers/night-forest.png")"
+    if [[ "$now" != "$shown" && "$now" != "$(cat "$boot-told" 2>/dev/null || true)" ]]; then
+        echo "$now" >"$boot-told"
+        notify-send -a "Prasanna OS" "Boot screens still show your old wallpaper" \
+            "To update them, run: ~/dotfiles/install.sh boot-wallpaper" 2>/dev/null || true
+    fi
+fi
