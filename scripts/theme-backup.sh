@@ -51,5 +51,5 @@ restore)
     command -v kstart >/dev/null && (kstart plasmashell >/dev/null 2>&1 &)
     echo "Restored ${dir/#$HOME/\~}. Log out and back in to finish." ;;
 list) ls -1 "$ROOT" 2>/dev/null || echo "No backups yet" ;;
-*) sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+*) sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac

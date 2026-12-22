@@ -27,7 +27,7 @@ for a in "$@"; do
     case "$a" in
         --dry-run) export DRY_RUN=true ;;
         --yes|-y)  export ASSUME_YES=true ;;
-        -h|--help) sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         all)       mods+=("${ALL[@]}") ;;
         *)         mods+=("$a") ;;
     esac
