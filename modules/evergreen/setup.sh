@@ -23,6 +23,8 @@ bash "$DOTFILES/modules/kde/look.sh"
 symlink "$DOTFILES/modules/kde/look-and-feel/com.prasanna.desktop" \
     "$HOME/.local/share/plasma/look-and-feel/com.prasanna.desktop"
 kwrite kdeglobals KDE LookAndFeelPackage com.prasanna.desktop
+# "Dark" in KDE's light/dark switch means this look, not Breeze Dark
+kwrite kdeglobals KDE DefaultDarkLookAndFeel com.prasanna.desktop
 
 # Launcher: command, app entry (the panel button uses it), Meta+Space
 symlink "$E/launcher.sh" "$HOME/.local/bin/prasanna-launcher"

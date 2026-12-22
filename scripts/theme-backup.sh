@@ -12,7 +12,7 @@ FILES=(kdeglobals kwinrc plasmarc kcminputrc kglobalshortcutsrc
        gtk-3.0/settings.ini gtk-4.0/settings.ini
        gtk-4.0/gtk.css gtk-4.0/gtk-dark.css kscreenlockerrc
        klassy/klassyrc klassy/windecopresetsrc darklyrc
-       kde-material-you-colors/config.conf kitty/theme.conf kitty/glass.conf konsolerc
+       kde-material-you-colors/config.conf kitty/theme.conf kitty/glass.conf konsolerc ksplashrc
        # "data:" = under ~/.local/share, kept in the backup's data/ folder
        data:flatpak/overrides/global data:applications/org.kde.dolphin.desktop
        data:konsole/MaterialYou.colorscheme data:konsole/MaterialYouAlt.colorscheme
