@@ -62,7 +62,7 @@ add(bar, "org.kde.plasma.lock_logout", "General", {
 var dock = new Panel;
 dock.location = "left";
 dock.alignment = "center";
-dock.height = 2 * Math.round(gridUnit * 1.6);
+dock.height = 2 * Math.round(gridUnit * 1.9);
 dock.floating = true;
 dock.opacity = "opaque";
 dock.lengthMode = "fit";

@@ -57,7 +57,7 @@ so any wallpaper looks deliberate everywhere:
 
 A slim floating bar on top, an app dock on the left, and a launcher (`Meta+Space`) with
 your wallpaper as its header. Windows get three coloured dots (Klassy), icons are Gruvbox
-Plus, and the desktops are dots in the bar (Kara). Surfaces are solid charcoal with one accent taken from the
+Plus, and the desktops are small dots in the bar. Surfaces are solid charcoal with one accent taken from the
 wallpaper. Change the wallpaper and the launcher, terminal, folders and login screen follow.
 It sets `ncolor = 1` in kde-material-you-colors, because the bundled wallpaper's first colour
 is the teal sky and its second is the forest green. Set it back to 0 if another wallpaper

@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Category": "Windows and Tasks",
+        "Description": "Virtual desktops as small round dots",
+        "Icon": "virtual-desktops",
+        "Id": "com.prasanna.desktopdots",
+        "License": "MIT",
+        "Name": "Desktop Dots",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

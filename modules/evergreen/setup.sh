@@ -71,6 +71,12 @@ if [[ "$DRY_RUN" != true && -f /usr/share/applications/org.kde.dolphin.desktop ]
     have kbuildsycoca6 && { kbuildsycoca6 >/dev/null 2>&1 || true; }
 fi
 
+# kitty is the terminal: Ctrl+Alt+T opens it instead of Konsole (after next login)
+if have kitty; then
+    kwrite kglobalshortcutsrc "services/org.kde.konsole.desktop" _launch none
+    kwrite kglobalshortcutsrc "services/kitty.desktop" _launch "Ctrl+Alt+T"
+fi
+
 # Window buttons and icons (after look.sh, which sets its own)
 bash "$E/buttons.sh"
 bash "$E/icons.sh"
