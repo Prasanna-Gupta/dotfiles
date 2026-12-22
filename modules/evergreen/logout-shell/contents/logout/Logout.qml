@@ -113,40 +113,41 @@ FocusScope {
             spacing: 18
 
             Tile {
-                label: "Sleep"; icon: "sleep"; hint: "S"
+                label: "Sleep"; icon: "sleep"
+                focus: root.showAll   // so a stray Enter never turns the laptop off
                 visible: root.showAll && spdMethods.SuspendState
                 onTriggered: root.suspendRequested(2)
             }
             Tile {
-                label: "Hibernate"; icon: "hibernate"; hint: "H"
+                label: "Hibernate"; icon: "hibernate"
                 visible: root.showAll && root.offerHibernate && spdMethods.HibernateState
                 onTriggered: root.suspendRequested(4)
             }
             Tile {
-                label: "Lock"; icon: "lock"; hint: "L"
+                label: "Lock"; icon: "lock"
                 visible: root.showAll
                 onTriggered: root.lockScreenRequested()
             }
             Tile {
-                label: "Log out"; icon: "logout"; hint: "O"
+                label: "Log out"; icon: "logout"
                 visible: canLogout && (root.showAll || (!root.restarting && !root.halting))
                 focus: !root.showAll && !root.restarting && !root.halting
                 onTriggered: root.logoutRequested()
             }
             Tile {
-                label: "Restart"; icon: "restart"; hint: "R"
+                label: "Restart"; icon: "restart"
                 visible: maysd && (root.showAll || root.restarting)
                 focus: root.restarting
                 onTriggered: softwareUpdatePending ? root.rebootUpdateRequested() : root.rebootRequested()
             }
             Tile {
-                label: "Shut down"; icon: "shutdown"; hint: "U"
+                label: "Shut down"; icon: "shutdown"
                 visible: maysd && (root.showAll || root.halting)
-                focus: root.showAll || root.halting
+                focus: root.halting
                 onTriggered: softwareUpdatePending ? root.haltUpdateRequested() : root.haltRequested()
             }
             Tile {
-                label: "Cancel"; icon: "cancel"; hint: "Esc"
+                label: "Cancel"; icon: "cancel"
                 visible: !root.showAll
                 onTriggered: root.cancelRequested()
             }

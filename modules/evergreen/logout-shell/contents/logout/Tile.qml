@@ -5,7 +5,6 @@ FocusScope {
     id: tile
     property string label
     property string icon
-    property string hint
     signal triggered()
 
     readonly property bool lit: activeFocus || mouse.containsMouse
@@ -15,7 +14,6 @@ FocusScope {
     Accessible.name: label
     Accessible.onPressAction: triggered()
 
-    Shortcut { sequence: tile.hint; enabled: tile.visible && tile.hint !== "Esc"; onActivated: tile.triggered() }
     Keys.onReturnPressed: triggered()
     Keys.onEnterPressed: triggered()
     Keys.onSpacePressed: triggered()

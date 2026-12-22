@@ -1,0 +1,6 @@
+[Unit]
+Description=Keep the running kernel as the boot menu's last working setup
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/evergreen-keep-working

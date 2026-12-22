@@ -47,18 +47,14 @@ if ! sudo test -d "$BACKUP"; then
     done
     log "Old settings saved in $BACKUP"
 fi
-if [[ "$(cat "$SAFE/version" 2>/dev/null || true)" != "$kver" ]]; then
-    if sudo grep -qs evergreen "$DROPIN"; then
-        warn "Keeping the boot image of $kver, which already has the splash"
-    fi
-    sudo mkdir -p "$SAFE"
-    sudo cp "$kernel" "$SAFE/vmlinuz"
-    sudo cp "$image" "$SAFE/initramfs.img"
-    for u in amd intel; do [[ ! -f "/boot/$u-ucode.img" ]] || sudo cp "/boot/$u-ucode.img" "$SAFE/"; done
-    sudo cmp -s "$image" "$SAFE/initramfs.img" || { err "The safety copy is not identical. Nothing was changed."; exit 1; }
-    echo "$kver" | sudo tee "$SAFE/version" >/dev/null
-    log "Working setup kept in $SAFE ($kver)"
-fi
+# Copies the running kernel, its boot image and its options to $SAFE. A timer repeats
+# this three minutes into the first start after a kernel update, once that has worked.
+sudo install -D -m 755 "$B/safe/evergreen-keep-working" /usr/local/bin/evergreen-keep-working
+sudo /usr/local/bin/evergreen-keep-working || { err "Could not keep the working setup. Nothing else was changed."; exit 1; }
+for u in evergreen-keep-working.service evergreen-keep-working.timer; do sudo install -m 644 "$B/safe/$u" "/etc/systemd/system/$u"; done
+sudo systemctl daemon-reload
+sudo systemctl enable evergreen-keep-working.timer
+log "Working setup kept in $SAFE ($kver)"
 
 # ── 2. Boot splash ───────────────────────────────────────────────────────────
 sudo rm -rf "$THEME"
@@ -126,7 +122,7 @@ log "Boot splash is in the boot image"
 sudo rm -rf /boot/grub/themes/evergreen
 sudo mkdir -p /boot/grub/themes/evergreen
 sudo cp -r "$B/grub/." /boot/grub/themes/evergreen/
-sudo install -m 755 "$B/grub.d-safe" /etc/grub.d/42_evergreen_safe
+sudo install -m 755 "$B/safe/42_evergreen_safe" /etc/grub.d/42_evergreen_safe
 
 before="$(mktemp)"; cat /etc/default/grub >"$before"
 grub_key() {
@@ -144,12 +140,23 @@ for w in splash quiet; do
         sudo sed -i -E "s/^(GRUB_CMDLINE_LINUX_DEFAULT=[\"'])/\1$w /" /etc/default/grub
 done
 
+# Windows is listed twice if EndeavourOS's own entry and os-prober both add it. Keep
+# the first alone, but only if it points at the Windows loader that is really there.
+if [[ -x /etc/grub.d/45_eos_windows ]] && sudo test -f /boot/efi/EFI/Microsoft/Boot/bootmgfw.efi; then
+    esp="$(findmnt -no UUID /boot/efi || true)"
+    own="$(sudo /etc/grub.d/45_eos_windows 2>/dev/null || true)"
+    if [[ -n "$esp" ]] && grep -qi "$esp" <<<"$own" && grep -qi 'bootmgfw.efi' <<<"$own"; then
+        grub_key GRUB_DISABLE_OS_PROBER true
+        log "One Windows entry instead of two"
+    fi
+fi
+
 count() { sudo grep -cE "$2" "$1" || true; }
 ok=true
 sudo grub-mkconfig -o "$GRUB_CFG.evergreen" || ok=false
 if $ok; then
     # GRUB gives these two no class, so they would have no icon
-    sudo sed -i -E "s/^(menuentry .*)(\\\$menuentry_id_option 'uefi-firmware')/\\1--class efi \\2/; s/^(submenu '[^']*') /\\1 --class submenu /" "$GRUB_CFG.evergreen"
+    sudo sed -i -E "s/^([[:space:]]*menuentry .*)(\\\$menuentry_id_option 'uefi-firmware')/\\1--class efi \\2/; s/^([[:space:]]*submenu '[^']*') /\\1 --class submenu /" "$GRUB_CFG.evergreen"
     sudo grub-script-check "$GRUB_CFG.evergreen" || ok=false
     sudo grep -q "linux.*/vmlinuz-$base " "$GRUB_CFG.evergreen" || { err "No entry for $base"; ok=false; }
     sudo grep -q "evergreen-safe" "$GRUB_CFG.evergreen" || { err "No 'last working setup' entry"; ok=false; }
