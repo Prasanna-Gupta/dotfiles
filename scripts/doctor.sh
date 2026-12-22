@@ -45,7 +45,7 @@ step "Look"
     && fail "Stock Blur AND Better Blur DX both on (conflict)" || pass "Single blur effect"
 [[ -n "$(kread kdeglobals QtQuickRendererSettings SceneGraphBackend)" ]] \
     && fail "Qt Quick forced to software rendering (laggy) → ./install.sh kde" || pass "GPU rendering for Qt Quick"
-[[ "$(kread kdeglobals KDE widgetStyle)" == Breeze ]] && pass "App style: Breeze" || note "App style: $(kread kdeglobals KDE widgetStyle)"
+[[ "$(kread kdeglobals KDE widgetStyle)" =~ ^(Breeze|Darkly)$ ]] && pass "App style: $(kread kdeglobals KDE widgetStyle)" || note "App style: $(kread kdeglobals KDE widgetStyle)"
 [[ "$(kread kdeglobals Icons Theme)" =~ ^(Papirus|Gruvbox-Plus) ]] && pass "Icons: $(kread kdeglobals Icons Theme)" || note "Icons: $(kread kdeglobals Icons Theme)"
 [[ "$(fc-match -f '%{family}' sans-serif)" == Inter* ]] && pass "sans-serif → Inter" || note "sans-serif → $(fc-match -f '%{family}' sans-serif)"
 for p in $(grep -vE '^\s*(#|$)' "$DOTFILES/packages/remove.txt" | awk '{print $1}'); do

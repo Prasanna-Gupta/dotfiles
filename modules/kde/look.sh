@@ -9,7 +9,11 @@ source "$DOTFILES/lib/common.sh"
 have kwriteconfig6 || { err "kwriteconfig6 not found — is this Plasma 6?"; exit 1; }
 step "Look (optional matching stack)"
 
-kwrite kdeglobals KDE widgetStyle Breeze
+# Keep Darkly if Night forest set it and it is still installed
+if [[ "$(kreadconfig6 --file kdeglobals --group KDE --key widgetStyle 2>/dev/null || true)" != Darkly ]] \
+    || ! compgen -G '/usr/lib/qt6/plugins/styles/*arkly*.so' >/dev/null; then
+    kwrite kdeglobals KDE widgetStyle Breeze
+fi
 kwrite kdeglobals Icons Theme Papirus-Dark
 have plasma-apply-desktoptheme && run plasma-apply-desktoptheme default || true
 have plasma-apply-cursortheme && run plasma-apply-cursortheme Bibata-Modern-Ice || true
