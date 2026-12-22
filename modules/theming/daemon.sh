@@ -12,6 +12,13 @@ COLORS="${XDG_DATA_HOME:-$HOME/.local/share}/color-schemes/MaterialYouDark.color
 have "$CMD" || { warn "$CMD not installed — colours will not follow the wallpaper"; exit 0; }
 
 [[ -f "$HOME/.config/autostart/$CMD.desktop" ]] || "$CMD" --autostart >/dev/null
+# A brand-new Plasma has no wallpaper saved until you pick one (Plasma saves it a moment later)
+APPLETS="$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc"
+for _ in {1..5}; do grep -qs '^Image=.' "$APPLETS" && break; sleep 1; done
+if ! grep -qs '^Image=.' "$APPLETS"; then
+    info "No wallpaper picked yet — colours start when you set one and log in again, or run ./install.sh evergreen"
+    exit 0
+fi
 if ! pgrep -u "$USER" -f "bin/$CMD" >/dev/null; then
     if ! qdbus6 org.kde.plasmashell >/dev/null 2>&1; then
         warn "Plasma is not running — colours are generated at your next login"

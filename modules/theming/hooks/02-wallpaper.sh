@@ -8,7 +8,8 @@ CONFIG="$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc"
 SDDM_BG_DIR="/usr/share/sddm/themes/silent/backgrounds"
 
 wp="$(awk '/\[Wallpaper\]\[org\.kde\.image\]\[General\]/{f=1;next} /^\[/{f=0} f&&/^Image=/{sub(/^Image=/,"");print;exit}' "$CONFIG")"
-[[ -z "$wp" ]] && wp="$(grep -m1 '^Image=' "$CONFIG" | cut -d= -f2-)"
+[[ -z "$wp" ]] && wp="$(grep -m1 '^Image=' "$CONFIG" | cut -d= -f2- || true)"
+[[ -n "$wp" ]] || { echo "No wallpaper picked yet (Plasma default) — skipped"; exit 0; }
 wp="${wp#file://}"
 wp="$(printf '%b' "${wp//%/\\x}")"   # undo %20 etc.
 
