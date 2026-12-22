@@ -57,7 +57,7 @@ so any wallpaper looks deliberate everywhere:
 
 ![wallpaper](wallpapers/night-forest.png)
 
-A slim floating bar on top, an app dock on the left, and a launcher (`Meta+Space`) with
+A slim floating bar on top, an app dock on the left, and a launcher (`Meta` or `Meta+Space`) with
 your wallpaper as its header. Windows get three coloured dots (Klassy), apps use the Darkly style, icons are Gruvbox
 Plus, and the desktops are small dots in the bar. Surfaces are dark frosted glass with one accent taken from the
 wallpaper. Change the wallpaper and the launcher, terminal, folders and login screen follow.

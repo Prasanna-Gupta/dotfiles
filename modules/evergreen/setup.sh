@@ -26,7 +26,7 @@ kwrite kdeglobals KDE LookAndFeelPackage com.prasanna.desktop
 # "Dark" in KDE's light/dark switch means this look, not Breeze Dark
 kwrite kdeglobals KDE DefaultDarkLookAndFeel com.prasanna.desktop
 
-# Launcher: command, app entry (the panel button uses it), Meta+Space
+# Launcher: command, app entry (the panel button uses it), Windows key and Meta+Space
 symlink "$E/launcher.sh" "$HOME/.local/bin/prasanna-launcher"
 APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 if [[ "$DRY_RUN" != true ]]; then
@@ -34,8 +34,11 @@ if [[ "$DRY_RUN" != true ]]; then
     # Plasma's PATH may not include ~/.local/bin, so write the full path
     sed "s|__HOME__|$HOME|g" "$E/prasanna-launcher.desktop.tmpl" >"$APPS/prasanna-launcher.desktop"
 fi
-kwrite kglobalshortcutsrc "services/prasanna-launcher.desktop" _launch "Meta+Space"
+kwrite kglobalshortcutsrc "services/prasanna-launcher.desktop" _launch $'Meta\tMeta+Space'
+kwrite kglobalshortcutsrc plasmashell "activate application launcher" $'Alt+F1,Meta\tAlt+F1,Activate Application Launcher'
 have kbuildsycoca6 && run kbuildsycoca6 >/dev/null 2>&1 || true
+# The running session would write its old shortcuts back, so change them there as well
+run /usr/bin/python3 "$E/keys.py" || warn "Windows key: run modules/evergreen/keys.py inside Plasma"
 
 # Wallpaper. Its first Material You colour is the teal sky; ncolor=1 picks the forest green.
 KMY="$HOME/.config/kde-material-you-colors/config.conf"
