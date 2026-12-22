@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# OPTIONAL (./install.sh boot): Night forest boot menu and boot splash.
+# OPTIONAL (./install.sh boot): boot menu and boot splash made from your wallpaper.
 #   GRUB       theme with icons, plus "last working setup" to fall back on
-#   Plymouth   the moon rises while the system starts and sets while it stops
+#   Plymouth   your wallpaper, darkened, with a progress bar
 #   Logout     "Restart into Windows / BIOS settings" buttons (evergreen look)
 #
 # Built not to leave you with a laptop that won't start:
@@ -47,25 +47,18 @@ if [[ "$DRY_RUN" == true ]]; then
     exit 0
 fi
 
-# ── Pictures. Night forest has its own moonrise scene; any other wallpaper gets a
-#    dark copy of itself, its accent and a progress bar ───────────────────────
+# ── Pictures: a dark copy of the wallpaper, and its accent for the chosen entry ─
 art="$(mktemp -d)"; trap 'rm -rf "$art"' EXIT
-cp -R "$B/grub" "$B/plymouth" "$art/"
+cp -R "$B/grub" "$B/plymouth" "$art/"      # holds the Night forest pictures already
 wp="$STATE/wallpaper"; [[ -f "$wp" ]] || wp="$DOTFILES/wallpapers/night-forest.png"
-scene=moon
 if ! cmp -s "$wp" "$DOTFILES/wallpapers/night-forest.png"; then
     ACCENT="$(sed -n 's/^ACCENT=//p' "$STATE/accent.env" 2>/dev/null || true)"
-    if python3 "$B/art/from_wallpaper.py" "$wp" "${ACCENT:-#3f7a54}" "$art/grub" "$art/plymouth"; then
-        scene=wallpaper
-        rm -f "$art"/plymouth/{sky,trees,moon}.png
-    elif $ART_ONLY; then
-        err "Could not make pictures from this wallpaper. Nothing was changed."; exit 1
-    else
-        warn "Could not use this wallpaper, so the boot screens get the Night forest scene"
+    if ! python3 "$B/art/from_wallpaper.py" "$wp" "${ACCENT:-#3f7a54}" "$art/grub" "$art/plymouth"; then
+        if $ART_ONLY; then err "Could not make pictures from this wallpaper. Nothing was changed."; exit 1; fi
+        warn "Could not use this wallpaper, so the boot screens show Night forest"
         rm -rf "$art/grub" "$art/plymouth"; cp -R "$B/grub" "$B/plymouth" "$art/"
     fi
 fi
-cat "$B/splash/1-common.script" "$B/splash/2-scene-$scene.script" "$B/splash/3-text.script" >"$art/plymouth/evergreen.script"
 
 # ── 1. Keep what works now ───────────────────────────────────────────────────
 if ! $ART_ONLY; then
@@ -154,8 +147,11 @@ sudo rm -rf "$THEME.old"
 log "Boot splash is in the boot image"
 
 # ── 3. Boot menu ─────────────────────────────────────────────────────────────
-sudo mkdir -p /boot/grub/themes/evergreen
-sudo cp -R "$art/grub/." /boot/grub/themes/evergreen/
+sudo rm -rf /boot/grub/themes/evergreen.new
+sudo mkdir -p /boot/grub/themes/evergreen.new
+sudo cp -R "$art/grub/." /boot/grub/themes/evergreen.new/
+sudo rm -rf /boot/grub/themes/evergreen
+sudo mv /boot/grub/themes/evergreen.new /boot/grub/themes/evergreen
 sha256sum <"$wp" >"$STATE/boot-wallpaper"   # theming hook 02 compares against this
 if $ART_ONLY; then
     log "Boot menu and splash match your wallpaper. You will see them at the next start."

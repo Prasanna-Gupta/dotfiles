@@ -35,6 +35,14 @@ if [[ -d "$SDDM_BG_DIR" && -w "$SDDM_BG_DIR" ]]; then
     echo "SDDM background updated"
 fi
 
+# The login screen shows the same darkened copy (modules/login)
+login=/var/lib/prasanna/login
+if [[ -w "$login" && -f "$STATE_DIR/lockscreen.jpg" ]]; then
+    cp -f "$STATE_DIR/lockscreen.jpg" "$login/background.jpg.new"
+    mv -f "$login/background.jpg.new" "$login/background.jpg"
+    echo "Login screen background updated"
+fi
+
 # The boot screens need root and a new boot image, so only say so, once per wallpaper
 boot="$STATE_DIR/boot-wallpaper"
 if [[ -d /usr/share/plymouth/themes/evergreen ]]; then

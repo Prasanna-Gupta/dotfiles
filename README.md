@@ -41,8 +41,9 @@ so any wallpaper looks deliberate everywhere:
 | Icons | Papirus-Dark, folders recoloured to accent | ✓ |
 | Terminal | kitty, blur from KWin, fixed readable ANSI colours | chrome only |
 | CLI apps | btop, yazi, lazygit, fzf, fastfetch, Neovim | ✓ |
-| Boot menu, boot splash | Dark wallpaper; with Night forest, the moon rises as it starts (opt-in `boot`, undo with `boot-undo`) | on `boot-wallpaper` (reminds you) |
+| Boot menu, boot splash | Darkened wallpaper, one tile per entry, progress bar (opt-in `boot`, undo with `boot-undo`) | on `boot-wallpaper` (reminds you) |
 | Lock + logout screens | Darkened wallpaper; logout screen with Sleep, Lock, Log out, Restart, Shut down (`evergreen`) | automatic |
+| Login screen | KDE's own, so it matches the lock screen (opt-in `login`, undo with `login-undo`) | wallpaper: automatic |
 | Fonts | Inter (UI) · JetBrains Mono Nerd (code) | — |
 | Cursor | Bibata Modern Ice | — |
 | Effects | stock Blur, Scale, hide idle cursor, Night Light | — |
@@ -98,7 +99,7 @@ yay -Syu                       # bring a fresh system up to date first
 Then log out and pick **Plasma (Wayland)** at the login screen.
 
 Every module is independent and re-runnable: `./install.sh kde`, `./install.sh asus`, …
-Opt-in extras (not in `all`): `evergreen` (the Night forest look, below), `look` (the matching theme stack below, Flatpak apps included; `all` never changes your app style, Plasma style, decorations, icons, cursor or splash), `tiling`, `boot` (Night forest boot menu + splash, keeps a "last working setup" entry), `panel` (minimal floating panel), `apps` (your app list), `cleanup` (remove leftovers).
+Opt-in extras (not in `all`): `evergreen` (the Night forest look, below), `look` (the matching theme stack below, Flatpak apps included; `all` never changes your app style, Plasma style, decorations, icons, cursor or splash), `tiling`, `login` (login screen like the lock screen), `boot` (boot menu + splash from your wallpaper, keeps a "last working setup" entry), `panel` (minimal floating panel), `apps` (your app list), `cleanup` (remove leftovers).
 
 **Coming from v1?** Read [docs/MIGRATION.md](docs/MIGRATION.md) first. One command keeps your desktop intact during the switch.
 

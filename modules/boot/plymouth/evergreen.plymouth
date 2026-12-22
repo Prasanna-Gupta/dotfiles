@@ -1,6 +1,6 @@
 [Plymouth Theme]
 Name=Evergreen
-Description=Night forest: the moon rises as the system starts and sets as it stops
+Description=Your wallpaper, darkened, with a progress bar
 ModuleName=script
 
 [script]

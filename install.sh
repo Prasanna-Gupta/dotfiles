@@ -12,7 +12,8 @@
 #   look      matching theme stack (Breeze/Papirus/borderless, Flatpak too) — changes your theme choices
 #   tiling    Krohnkite auto-tiling + conflict-free shortcuts
 #   screens   only the Night forest lock and logout screens (part of evergreen)
-#   boot      Night forest boot menu + splash, keeps a known-good entry (boot-undo reverts)
+#   login     login screen that looks like the lock screen (login-undo reverts)
+#   boot      boot menu + splash from your wallpaper, keeps a known-good entry (boot-undo reverts)
 #   boot-wallpaper  redo the boot menu and splash for the current wallpaper
 #   panel     replace your panels with the minimal floating panel (backs up first)
 #   apps      install your app list (packages/apps.txt)
@@ -31,7 +32,7 @@ for a in "$@"; do
     case "$a" in
         --dry-run) export DRY_RUN=true ;;
         --yes|-y)  export ASSUME_YES=true ;;
-        -h|--help) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         all)       mods+=("${ALL[@]}") ;;
         *)         mods+=("$a") ;;
     esac
@@ -67,6 +68,8 @@ for m in "${mods[@]}"; do
         system)    bash "$DOTFILES/modules/system/setup.sh" ;;
         boot)      bash "$DOTFILES/modules/boot/setup.sh" ;;
         screens)   bash "$DOTFILES/modules/evergreen/screens.sh" ;;
+        login)     bash "$DOTFILES/modules/login/setup.sh" ;;
+        login-undo) bash "$DOTFILES/modules/login/setup.sh" undo ;;
         boot-wallpaper) bash "$DOTFILES/modules/boot/setup.sh" --wallpaper ;;
         boot-undo) bash "$DOTFILES/modules/boot/undo.sh" ;;
         wayland)   bash "$DOTFILES/modules/wayland/setup.sh" ;;

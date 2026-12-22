@@ -1,4 +1,46 @@
-// Text over the dark treeline, clear of the moon: messages, disk checks, updates
+// Boot splash: the wallpaper, darkened, with a progress bar. Drawn for 1920x1080 and
+// scaled to cover the screen, so the boot menu, this and the login screen line up.
+W = Window.GetWidth(); H = Window.GetHeight();
+S = Math.Max(W / 1920, H / 1080);
+OX = (W - 1920 * S) / 2; OY = (H - 1080 * S) / 2;
+
+fun place(name, x, y, z) {
+    local.image = Image(name);
+    if (S != 1) image = image.Scale(image.GetWidth() * S, image.GetHeight() * S);
+    local.sprite = Sprite(image);
+    sprite.SetPosition(OX + x * S, OY + y * S, z);
+    return sprite;
+}
+
+mode = Plymouth.GetMode();
+stopping = (mode == "shutdown" || mode == "reboot");
+// Progress bar: while starting and installing updates
+bar.track = place("track.png", 800, 1000, 40);
+bar.track.SetOpacity(0);
+bar.sprite = Sprite();
+bar.source = Image("fill.png");
+fun show_bar(part) {
+    local.width = Math.Int(320 * S * part);
+    if (width < 1) width = 1;
+    bar.track.SetOpacity(1);
+    bar.sprite.SetImage(bar.source.Scale(width, Math.Int(6 * S)));
+    bar.sprite.SetPosition(OX + 800 * S, OY + 1000 * S, 41);
+}
+
+backdrop = place("backdrop.png", 0, 0, 0);
+bar.now = 0; bar.goal = 0;
+
+fun refresh() {
+    if (bar.goal - bar.now > 0.002) {
+        bar.now += (bar.goal - bar.now) * 0.05;
+        show_bar(bar.now);
+    }
+}
+Plymouth.SetRefreshFunction(refresh);
+
+fun advance(part) { if (part > bar.goal) bar.goal = part; }
+
+// Text above the bar: messages, disk checks, updates
 line.sprite = Sprite();
 fun say(text, y) {
     local.image = Image.Text(text, 0.95, 0.91, 0.78, 1, "Inter 16");

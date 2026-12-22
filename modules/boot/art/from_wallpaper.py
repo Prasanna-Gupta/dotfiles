@@ -2,7 +2,7 @@
 """from_wallpaper.py WALLPAPER ACCENT GRUB_DIR PLYMOUTH_DIR
 
 Boot art for any wallpaper: a dark copy behind the boot menu and the splash,
-and the menu highlight and progress bar in the wallpaper's accent."""
+and the menu highlight in the wallpaper's accent."""
 import colorsys
 import os
 import sys
@@ -27,16 +27,23 @@ while 1.05 / (lum(rgb) + 0.05) < 4.6 and l > 0.02:
     l -= 0.01
     rgb = tuple(round(v * 255) for v in colorsys.hls_to_rgb(h, l, s))
 
-scene = night(wallpaper, (1920, 1080), 0.8)
+# A shade darker than the lock screen picture: the login screen dims that one further,
+# so this lands close to it and nothing jumps on the way in
+scene = night(wallpaper, (1920, 1080), 0.75)
 scene.save(f"{grub}/background.png")
 scene.save(f"{plymouth}/backdrop.png")
 
 
-def panel(name, r):
-    """nine-slice rounded box, as in grubassets.py"""
+def slices(name, r, stroke=None):
+    """nine-slice box in the accent, as in grubassets.py"""
     k, n = 4, r * 2 + 8
+    box = [0, 0, n * k - 1, n * k - 1]
     im = Image.new("RGBA", (n * k, n * k), (*rgb, 0))
-    ImageDraw.Draw(im).rounded_rectangle([0, 0, n * k - 1, n * k - 1], r * k, fill=(*rgb, 255))
+    ImageDraw.Draw(im).rounded_rectangle(box, r * k, fill=(*rgb, 255))
+    if stroke:
+        line = Image.new("RGBA", im.size, (*stroke[:3], 0))
+        ImageDraw.Draw(line).rounded_rectangle(box, r * k, outline=stroke, width=k)
+        im = Image.alpha_composite(im, line)
     im = im.resize((n, n), Image.LANCZOS)
     cuts = {"": (r, n - r)}
     for yk, (y0, y1) in {**cuts, "n": (0, r), "s": (n - r, n)}.items():
@@ -44,5 +51,4 @@ def panel(name, r):
             im.crop((x0, y0, x1, y1)).save(f"{grub}/{name}_{(yk + xk) or 'c'}.png")
 
 
-panel("item", 14)
-panel("fill", 12)
+slices("item", 16, (243, 233, 198, 102))

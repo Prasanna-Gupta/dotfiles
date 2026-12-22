@@ -1,9 +1,9 @@
-# Night forest boot menu. Drawn for 1920x1080; positions are relative to the
-# centre, so other sizes keep the layout and only show more or less forest.
+# Boot menu in the style of the logout screen: one tile per entry on the darkened
+# wallpaper. Positions are relative to the centre, so other sizes keep the layout.
 title-text: ""
 desktop-image: "background.png"
 desktop-image-scale-method: "crop"
-desktop-color: "#08181c"
+desktop-color: "#080c0c"
 terminal-font: "inter-17 Regular 17"
 terminal-left: "15%"
 terminal-top: "12%"
@@ -11,39 +11,27 @@ terminal-width: "70%"
 terminal-height: "70%"
 terminal-border: "0"
 
-+ label { left = 50%-360 top = 5% width = 720 align = "center" text = "Evergreen" font = "inter-sb-34 Regular 34" color = "#f3e9c6" }
-
 + boot_menu {
-  left = 50%-360
-  top = 13%
-  width = 720
-  height = 484
+  left = 50%-300
+  top = 50%-270
+  width = 600
+  height = 500
   item_font = "inter-24 Regular 24"
-  item_color = "#c9d6cc"
+  item_color = "#dfe6dc"
   selected_item_font = "inter-sb-24 Regular 24"
   selected_item_color = "#ffffff"
-  icon_width = 36
-  icon_height = 36
+  icon_width = 32
+  icon_height = 32
   item_icon_space = 18
-  item_height = 40
-  item_padding = 12
-  item_spacing = 28
-  menu_pixmap_style = "menu_*.png"
+  # GRUB adds the tile edges (2 x 16) to each row, so 44 leaves a 12 pixel gap
+  item_height = 32
+  item_padding = 8
+  item_spacing = 44
+  item_pixmap_style = "tile_*.png"
   selected_item_pixmap_style = "item_*.png"
   scrollbar = false
 }
 
-+ progress_bar {
-  id = "__timeout__"
-  left = 50%-130
-  top = 13%+494
-  width = 260
-  height = 34
-  text = "Starting in %d s"
-  font = "inter-17 Regular 17"
-  text_color = "#f3e9c6"
-  bar_style = "bar_*.png"
-  highlight_style = "fill_*.png"
-}
++ label { id = "__timeout__" left = 50%-300 top = 50%+232 width = 600 align = "center" text = "Starting in %d s" font = "inter-17 Regular 17" color = "#f3e9c6" }
 
-+ label { left = 50%-460 top = 93% width = 920 align = "center" text = "↑ ↓ choose     Enter start     E edit     C command line" font = "inter-17 Regular 17" color = "#a9b8ae" }
++ label { left = 50%-460 top = 94% width = 920 align = "center" text = "↑ ↓ choose     Enter start     E edit     C command line" font = "inter-17 Regular 17" color = "#c9d6cc" }
