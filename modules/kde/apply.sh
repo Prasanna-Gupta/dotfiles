@@ -38,8 +38,11 @@ kwrite kdeglobals WM activeFont "Inter,10,-1,5,600,0,0,0,0,0,0,0,0,0,0,1,SemiBol
 kwrite kwinrc Plugins blurEnabled true
 kwrite kwinrc Plugins better_blur_dxEnabled false
 kwrite kwinrc Plugins contrastEnabled true
-kwrite kwinrc Effect-blur BlurStrength 6
-kwrite kwinrc Effect-blur NoiseStrength 2
+# Night forest glass sets its own blur (modules/evergreen/glass.conf)
+if [[ "$(kreadconfig6 --file plasmarc --group Theme --key name 2>/dev/null || true)" != prasanna-glass ]]; then
+    kwrite kwinrc Effect-blur BlurStrength 6
+    kwrite kwinrc Effect-blur NoiseStrength 2
+fi
 kwrite kwinrc Plugins magiclampEnabled false
 kwrite kwinrc Plugins squashEnabled false
 kwrite kwinrc Plugins diminactiveEnabled false

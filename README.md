@@ -57,8 +57,13 @@ so any wallpaper looks deliberate everywhere:
 
 A slim floating bar on top, an app dock on the left, and a launcher (`Meta+Space`) with
 your wallpaper as its header. Windows get three coloured dots (Klassy), apps use the Darkly style, icons are Gruvbox
-Plus, and the desktops are small dots in the bar. Surfaces are solid charcoal with one accent taken from the
+Plus, and the desktops are small dots in the bar. Surfaces are dark frosted glass with one accent taken from the
 wallpaper. Change the wallpaper and the launcher, terminal, folders and login screen follow.
+
+**Glass:** the bar, dock, popups, kitty, Konsole, menus and Dolphin's frame are 90% near-black with the
+wallpaper blurred behind. Change `GLASS_OPACITY` in `modules/evergreen/glass.conf` (100 = solid), then run
+`modules/evergreen/glass.sh`. The launcher stays solid because KWin cannot blur behind rofi.
+
 It sets `ncolor = 1` in kde-material-you-colors, because the bundled wallpaper's first colour
 is the teal sky and its second is the forest green. Set it back to 0 if another wallpaper
 picks an odd accent.
