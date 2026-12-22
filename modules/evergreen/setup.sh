@@ -77,8 +77,9 @@ if have kitty; then
     kwrite kglobalshortcutsrc "services/kitty.desktop" _launch "Ctrl+Alt+T"
 fi
 
-# Window buttons and icons (after look.sh, which sets its own)
+# Window buttons, application style and icons (after look.sh, which sets its own)
 bash "$E/buttons.sh"
+bash "$E/appstyle.sh" || true
 bash "$E/icons.sh"
 
 # Bar + dock
