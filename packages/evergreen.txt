@@ -1,0 +1,2 @@
+# Night forest look (./install.sh evergreen) — on top of core.txt
+rofi                   # launcher; needs 2.0+ for native Wayland

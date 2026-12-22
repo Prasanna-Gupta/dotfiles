@@ -8,6 +8,7 @@
 #   ./install.sh --yes all        no package prompts (yay --noconfirm)
 #
 # Opt-in modules (never part of `all`):
+#   evergreen the Night forest look: top bar, dock, launcher, wallpaper (saves your theme first)
 #   look      matching theme stack (Breeze/Papirus/borderless, Flatpak too) — changes your theme choices
 #   tiling    Krohnkite auto-tiling + conflict-free shortcuts
 #   boot      Plymouth splash + GRUB background from your wallpaper (rebuilds initramfs)
@@ -28,7 +29,7 @@ for a in "$@"; do
     case "$a" in
         --dry-run) export DRY_RUN=true ;;
         --yes|-y)  export ASSUME_YES=true ;;
-        -h|--help) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         all)       mods+=("${ALL[@]}") ;;
         *)         mods+=("$a") ;;
     esac
@@ -65,10 +66,17 @@ for m in "${mods[@]}"; do
         tiling)    bash "$DOTFILES/modules/tiling/setup.sh" ;;
         snapshots) bash "$DOTFILES/modules/snapshots/setup.sh" ;;
         look)      bash "$DOTFILES/modules/kde/look.sh" ;;
+        evergreen) bash "$DOTFILES/modules/evergreen/setup.sh" ;;
         panel)     bash "$DOTFILES/modules/kde/panel.sh" ;;
         apps)      step "Apps"; pkg_install "$DOTFILES/packages/apps.txt" ;;
         cleanup)
             step "Cleanup"
+            # Removing the theme packages you are still using would break the desktop
+            in_use="$(kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme 2>/dev/null || true) $(kreadconfig6 --file plasmarc --group Theme --key name 2>/dev/null || true) $(kreadconfig6 --file kdeglobals --group Icons --key Theme 2>/dev/null || true) $(kreadconfig6 --file kdeglobals --group KDE --key widgetStyle 2>/dev/null || true)"
+            if grep -qiE 'layan|sweet|tela|colloid|kvantum|utterly' <<<"$in_use"; then
+                err "Your desktop still uses an old theme ($in_use). Run ./install.sh evergreen (or look) first."
+                exit 1
+            fi
             mapfile -t gone < <(grep -vE '^\s*(#|$)' "$DOTFILES/packages/remove.txt" | awk '{print $1}' | while read -r p; do pkg_installed "$p" && echo "$p"; done)
             if ((${#gone[@]})); then
                 info "Installed leftovers: ${gone[*]}"

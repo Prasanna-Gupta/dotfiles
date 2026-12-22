@@ -2,6 +2,7 @@
 # 02 — copy the active wallpaper to a stable path (+ SDDM backgrounds if set up)
 set -euo pipefail
 : "${STATE_DIR:=${XDG_STATE_HOME:-$HOME/.local/state}/prasanna}"
+: "${PRASANNA_THEMING:=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"
 
 CONFIG="$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc"
 SDDM_BG_DIR="/usr/share/sddm/themes/silent/backgrounds"
@@ -19,6 +20,10 @@ fi
 
 cp -f "$wp" "$STATE_DIR/wallpaper"
 echo "Wallpaper: $wp"
+
+# Header image for the launcher (modules/evergreen)
+python3 "$PRASANNA_THEMING/lib/launcher_header.py" "$wp" "$STATE_DIR/launcher-header.png" \
+    || echo "Launcher header not updated (is python-pillow installed?)"
 
 if [[ -d "$SDDM_BG_DIR" && -w "$SDDM_BG_DIR" ]]; then
     cp -f "$wp" "$SDDM_BG_DIR/current.jpg"

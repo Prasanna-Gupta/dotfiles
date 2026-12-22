@@ -37,7 +37,8 @@ Then change your wallpaper once and run:
 
 ## 5. Optional
 ```bash
-./install.sh cleanup            # remove dunst, rofi, waybar, kvantum, old themes… (asks first)
+./install.sh evergreen          # the Night forest look (saves your current theme first)
+./install.sh cleanup            # after evergreen or look: remove dunst, waybar, kvantum, old themes… (asks first)
 ./install.sh panel              # minimal floating panel (old layout backed up)
 ```
 
@@ -53,7 +54,7 @@ Then change your wallpaper once and run:
 | Kitty ANSI green/red = wallpaper colours | fixed ANSI palette | `git diff` additions turned pink on pink wallpapers |
 | Accent parse expected `#hex` only | handles `r,g,b` too | KDE often writes `57,113,61` |
 | `install.sh` sudoers step installed an **empty** file | fixed, exact-command rules | A stray comment had swallowed the `sed` command |
-| `setup_look_and_feel` defined after main, never ran | runs in `kde` module | Your custom logout dialog is now actually applied |
+| `setup_look_and_feel` defined after main, never ran | linked by `kde`, selected by `evergreen` | Your custom logout dialog is available, and used by the Night forest look |
 | `/home/asur` hard-coded | `$HOME` / `$USER` | Works on any machine or user |
 | Single 300-package list with `--noconfirm` (incl. `linux`, `grub`) | core / utils / asus / snapshots / apps | Installing the dotfiles doesn't touch your kernel or bootloader |
 | hyde.conf, wallbash, Evergreen scripts, duplicate gtk/sddm/shell trees | gone | Dead code |

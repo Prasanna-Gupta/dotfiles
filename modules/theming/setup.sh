@@ -58,6 +58,10 @@ if [[ "$DRY_RUN" != true ]]; then
         echo "[templates.colors]"
         echo "input_path = \"$T/templates/colors.json\""
         echo "output_path = \"$STATE/colors.json\""
+        echo
+        echo "[templates.launcher]"
+        echo "input_path = \"$T/templates/launcher-colors.rasi\""
+        echo "output_path = \"$STATE/launcher-colors.rasi\""
         if $sddm_enabled; then
             echo
             echo "[templates.sddm]"

@@ -46,6 +46,22 @@ so any wallpaper looks deliberate everywhere:
 | Cursor | Bibata Modern Ice | — |
 | Effects | stock Blur, Scale, hide idle cursor, Night Light | — |
 
+## Night forest
+
+```bash
+./install.sh evergreen                 # apply
+./scripts/theme-backup.sh restore      # put your previous theme back
+```
+
+![wallpaper](wallpapers/night-forest.png)
+
+A slim floating bar on top, an app dock on the left, and a launcher (`Meta+Space`) with
+your wallpaper as its header. Surfaces are solid charcoal with one accent taken from the
+wallpaper. Change the wallpaper and the launcher, terminal, folders and login screen follow.
+It sets `ncolor = 1` in kde-material-you-colors, because the bundled wallpaper's first colour
+is the teal sky and its second is the forest green. Set it back to 0 if another wallpaper
+picks an odd accent.
+
 ## Utilities
 
 | Module | What you get |
@@ -73,7 +89,7 @@ cd ~/dotfiles
 Then log out and pick **Plasma (Wayland)** at the login screen.
 
 Every module is independent and re-runnable: `./install.sh kde`, `./install.sh asus`, …
-Opt-in extras (not in `all`): `look` (the matching theme stack below, Flatpak apps included; `all` never changes your app style, Plasma style, decorations, icons, cursor or splash), `tiling`, `boot` (Plymouth + GRUB background), `panel` (minimal floating panel), `apps` (your app list), `cleanup` (remove leftovers).
+Opt-in extras (not in `all`): `evergreen` (the Night forest look, below), `look` (the matching theme stack below, Flatpak apps included; `all` never changes your app style, Plasma style, decorations, icons, cursor or splash), `tiling`, `boot` (Plymouth + GRUB background), `panel` (minimal floating panel), `apps` (your app list), `cleanup` (remove leftovers).
 
 **Coming from v1?** Read [docs/MIGRATION.md](docs/MIGRATION.md) first. One command keeps your desktop intact during the switch.
 

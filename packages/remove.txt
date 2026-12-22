@@ -2,7 +2,6 @@
 # and some actively conflict. `./install.sh cleanup` offers to remove
 # whichever of these are installed (interactive — you confirm).
 dunst                              # fights Plasma's own notification server
-rofi
 waybar
 wlogout
 awww
