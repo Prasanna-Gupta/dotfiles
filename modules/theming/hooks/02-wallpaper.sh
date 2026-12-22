@@ -25,6 +25,10 @@ echo "Wallpaper: $wp"
 python3 "$PRASANNA_THEMING/lib/launcher_header.py" "$wp" "$STATE_DIR/launcher-header.png" \
     || echo "Launcher header not updated (is python-pillow installed?)"
 
+# Darkened copy for the lock and logout screens (modules/evergreen/screens.sh)
+python3 "$PRASANNA_THEMING/lib/lock_image.py" "$wp" "$STATE_DIR/lockscreen.jpg" \
+    || echo "Lock screen picture not updated (is python-pillow installed?)"
+
 if [[ -d "$SDDM_BG_DIR" && -w "$SDDM_BG_DIR" ]]; then
     cp -f "$wp" "$SDDM_BG_DIR/current.jpg"
     echo "SDDM background updated"

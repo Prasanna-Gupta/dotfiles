@@ -62,10 +62,8 @@ fi
 # One accent for KDE and the launcher: theming hook 08 sets it
 kwrite kdeglobals General accentColorFromWallpaper false
 
-# Lock screen
-for key in Image PreviewImage; do
-    kwrite kscreenlockerrc "Greeter/Wallpaper/org.kde.image/General" "$key" "file://$DOTFILES/wallpapers/night-forest.png"
-done
+# Lock and logout screens
+bash "$E/screens.sh"
 
 # Files icon in the dock: use the folder icon, which follows the folder colour
 if [[ "$DRY_RUN" != true && -f /usr/share/applications/org.kde.dolphin.desktop ]]; then

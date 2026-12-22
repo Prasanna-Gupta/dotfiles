@@ -1,65 +1,197 @@
 #!/usr/bin/env bash
-# OPTIONAL (./install.sh boot): quiet graphical boot that matches the desktop.
-#   • Plymouth splash (bgrt: your laptop's logo + a spinner, no text scroll)
-#   • GRUB background = current wallpaper, darkened and tinted with the accent
-# Re-run after changing wallpaper to refresh the GRUB background.
+# OPTIONAL (./install.sh boot): Night forest boot menu and boot splash.
+#   GRUB       theme with icons, plus "last working setup" to fall back on
+#   Plymouth   the moon rises while the system starts and sets while it stops
+#   Logout     "Restart into Windows / BIOS settings" buttons (evergreen look)
+#
+# Built not to leave you with a laptop that won't start:
+#   - the kernel and boot image you are running now are kept, with their own menu entry
+#   - the new boot image and the new menu are made beside the old ones, checked,
+#     and only then swapped in
+#   - the EFI partition is never touched (no grub-install), so Windows and
+#     BitLocker see no change
+# Undo: ./install.sh boot-undo
 set -euo pipefail
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # shellcheck source=../../lib/common.sh
 source "$DOTFILES/lib/common.sh"
+B="$DOTFILES/modules/boot"
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/prasanna"
-step "Boot look (Plymouth + GRUB)"
+BACKUP=/var/lib/prasanna/boot-backup
+SAFE=/boot/evergreen-safe
+THEME=/usr/share/plymouth/themes/evergreen
+DROPIN=/etc/mkinitcpio.conf.d/zz-evergreen-plymouth.conf
+GRUB_CFG=/boot/grub/grub.cfg
+
+step "Boot look (GRUB + Plymouth)"
+if [[ ! -f /etc/default/grub || ! -d /boot/grub ]]; then
+    err "GRUB not found. This module only supports GRUB."; exit 1
+fi
+kver="$(uname -r)"
+[[ -f "/usr/lib/modules/$kver/pkgbase" ]] || { err "The kernel was updated since you started. Restart once, then run this again."; exit 1; }
+base="$(<"/usr/lib/modules/$kver/pkgbase")"
+kernel="/boot/vmlinuz-$base"; image="/boot/initramfs-$base.img"
+sudo test -f "$kernel" -a -f "$image" || { err "Expected $kernel and $image"; exit 1; }
+if (( $(df --output=avail -m /boot | tail -1) < 1024 )); then err "Less than 1 GB free on /boot"; exit 1; fi
 pkg_install "$DOTFILES/packages/boot.txt"
-
-# ── Plymouth in the initramfs ────────────────────────────────────────────────
-if have dracut; then
-    write_root /etc/dracut.conf.d/prasanna-plymouth.conf <<<'add_dracutmodules+=" plymouth "'
-elif [[ -f /etc/mkinitcpio.conf ]] && ! grep -qE '^HOOKS=.*\bplymouth\b' /etc/mkinitcpio.conf; then
-    run sudo cp -a /etc/mkinitcpio.conf "/etc/mkinitcpio.conf.bak.$(date +%Y%m%d-%H%M%S)"
-    # after systemd (systemd-based initramfs) or udev (classic)
-    run sudo sed -i -E '/^HOOKS=/{s/\bsystemd\b/systemd plymouth/;t;s/\budev\b/udev plymouth/}' /etc/mkinitcpio.conf
-fi
-run sudo plymouth-set-default-theme bgrt
-rebuild_initramfs
-
-# ── Kernel command line: quiet splash ────────────────────────────────────────
-if [[ -f /etc/default/grub ]]; then
-    run sudo cp -a /etc/default/grub "/etc/default/grub.bak.$(date +%Y%m%d-%H%M%S)"
-    for w in quiet splash; do
-        grep -qE "^GRUB_CMDLINE_LINUX_DEFAULT=.*\b$w\b" /etc/default/grub || \
-            run sudo sed -i -E "s/^(GRUB_CMDLINE_LINUX_DEFAULT=[\"'])/\1$w /" /etc/default/grub
-    done
-elif [[ -f /etc/kernel/cmdline ]]; then
-    # systemd-boot on EndeavourOS
-    for w in quiet splash; do
-        grep -qw "$w" /etc/kernel/cmdline || run sudo sed -i "s/\$/ $w/" /etc/kernel/cmdline
-    done
-    have reinstall-kernels && run sudo reinstall-kernels
-    log "systemd-boot: quiet splash added (no GRUB background to set)"
+if [[ "$DRY_RUN" == true ]]; then
+    info "Would keep $kernel and $image in $SAFE, install both themes, rebuild and check $image, then rewrite $GRUB_CFG"
     exit 0
-else
-    warn "Neither GRUB nor /etc/kernel/cmdline found — add 'quiet splash' to your kernel command line by hand"
 fi
 
-# ── GRUB background from the wallpaper ───────────────────────────────────────
-if [[ -f /etc/default/grub ]]; then
-    if [[ -f "$STATE/wallpaper" && -f "$STATE/accent.env" ]]; then
-        # shellcheck disable=SC1091
-        source "$STATE/accent.env"
-        tmp="$(mktemp --suffix=.png)"
-        python3 -I "$DOTFILES/modules/boot/grub_bg.py" "$STATE/wallpaper" "$ACCENT" "$tmp"
-        run sudo install -m 644 "$tmp" /boot/grub/prasanna-bg.png
-        rm -f "$tmp"
-        if grep -q '^#\?GRUB_BACKGROUND=' /etc/default/grub; then
-            run sudo sed -i -E 's|^#?GRUB_BACKGROUND=.*|GRUB_BACKGROUND="/boot/grub/prasanna-bg.png"|' /etc/default/grub
-        else
-            echo 'GRUB_BACKGROUND="/boot/grub/prasanna-bg.png"' | run sudo tee -a /etc/default/grub >/dev/null
-        fi
-        grep -q '^GRUB_THEME=' /etc/default/grub && warn "GRUB_THEME is set, which hides GRUB_BACKGROUND — comment it out to see the wallpaper"
-        log "GRUB background: wallpaper tinted with $ACCENT"
-    else
-        warn "No cached wallpaper yet — run ./install.sh theme first, then re-run: ./install.sh boot"
-    fi
-    run sudo grub-mkconfig -o /boot/grub/grub.cfg
+# ── 1. Keep what works now ───────────────────────────────────────────────────
+if ! sudo test -d "$BACKUP"; then
+    sudo mkdir -p "$BACKUP"
+    for f in /etc/default/grub "$GRUB_CFG" /etc/plymouth/plymouthd.conf; do
+        ! sudo test -f "$f" || sudo cp -a "$f" "$BACKUP/"
+    done
+    log "Old settings saved in $BACKUP"
 fi
-log "Boot look applied — reboot to see it"
+if [[ "$(cat "$SAFE/version" 2>/dev/null || true)" != "$kver" ]]; then
+    if sudo grep -qs evergreen "$DROPIN"; then
+        warn "Keeping the boot image of $kver, which already has the splash"
+    fi
+    sudo mkdir -p "$SAFE"
+    sudo cp "$kernel" "$SAFE/vmlinuz"
+    sudo cp "$image" "$SAFE/initramfs.img"
+    for u in amd intel; do [[ ! -f "/boot/$u-ucode.img" ]] || sudo cp "/boot/$u-ucode.img" "$SAFE/"; done
+    sudo cmp -s "$image" "$SAFE/initramfs.img" || { err "The safety copy is not identical. Nothing was changed."; exit 1; }
+    echo "$kver" | sudo tee "$SAFE/version" >/dev/null
+    log "Working setup kept in $SAFE ($kver)"
+fi
+
+# ── 2. Boot splash ───────────────────────────────────────────────────────────
+sudo rm -rf "$THEME"
+sudo mkdir -p "$THEME"
+sudo install -m 644 "$B"/plymouth/* "$THEME/"
+# UseSimpledrm: draw on the firmware's screen right away instead of waiting for NVIDIA
+write_root /etc/plymouth/plymouthd.conf <<'CONF'
+# Written by modules/boot/setup.sh
+[Daemon]
+Theme=evergreen
+ShowDelay=0
+UseSimpledrm=1
+CONF
+
+undo_splash() {
+    sudo rm -f "$DROPIN"
+    if sudo test -f "$BACKUP/plymouthd.conf"; then sudo cp "$BACKUP/plymouthd.conf" /etc/plymouth/plymouthd.conf; else sudo rm -f /etc/plymouth/plymouthd.conf; fi
+}
+new="$image.evergreen-new"
+if have mkinitcpio && [[ -f "/etc/mkinitcpio.d/$base.preset" ]]; then
+    # EndeavourOS may have dracut as well. mkinitcpio runs last on updates, so its
+    # image is the one that boots; dracut's fallback image stays as a second net.
+    write_root "$DROPIN" <<'CONF'
+# evergreen: start the boot splash right after systemd (or udev), whatever HOOKS holds
+_hooks=()
+for _h in "${HOOKS[@]}"; do
+    [[ "$_h" == plymouth ]] && continue
+    _hooks+=("$_h")
+    [[ "$_h" == systemd || "$_h" == udev ]] && _hooks+=(plymouth)
+done
+HOOKS=("${_hooks[@]}")
+unset _hooks _h
+CONF
+    info "Building the new boot image beside the old one (about a minute)"
+    if ! sudo mkinitcpio -k "$kver" -g "$new"; then
+        sudo rm -f "$new"; undo_splash
+        err "The new boot image failed to build. The old one is still in place."; exit 1
+    fi
+    files="$(sudo lsinitcpio "$new")"
+elif have dracut; then
+    write_root /etc/dracut.conf.d/prasanna-plymouth.conf <<<'add_dracutmodules+=" plymouth "'
+    info "Building the new boot image beside the old one (about a minute)"
+    if ! sudo dracut --force --kver "$kver" "$new"; then
+        sudo rm -f "$new" /etc/dracut.conf.d/prasanna-plymouth.conf; undo_splash
+        err "The new boot image failed to build. The old one is still in place."; exit 1
+    fi
+    files="$(sudo lsinitrd "$new")"
+else
+    undo_splash; err "No mkinitcpio or dracut found"; exit 1
+fi
+ok=true
+for need in plymouth/themes/evergreen/evergreen.script plymouth/themes/evergreen/moon.png plymouth/script.so plymouthd; do
+    grep -q "$need" <<<"$files" || { err "Missing in the new boot image: $need"; ok=false; }
+done
+old_size="$(sudo stat -c %s "$SAFE/initramfs.img")"; new_size="$(sudo stat -c %s "$new")"
+(( new_size * 100 >= old_size * 85 )) || { err "The new boot image is much smaller than the old one"; ok=false; }
+if [[ "$ok" != true ]]; then
+    sudo rm -f "$new"; undo_splash
+    err "The new boot image did not pass the checks. The old one is still in place."; exit 1
+fi
+sudo mv "$new" "$image"
+log "Boot splash is in the boot image"
+
+# ── 3. Boot menu ─────────────────────────────────────────────────────────────
+sudo rm -rf /boot/grub/themes/evergreen
+sudo mkdir -p /boot/grub/themes/evergreen
+sudo cp -r "$B/grub/." /boot/grub/themes/evergreen/
+sudo install -m 755 "$B/grub.d-safe" /etc/grub.d/42_evergreen_safe
+
+before="$(mktemp)"; cat /etc/default/grub >"$before"
+grub_key() {
+    if grep -qE "^#?[[:space:]]*$1=" /etc/default/grub; then
+        sudo sed -i -E "0,/^#?[[:space:]]*$1=.*/s||$1=$2|" /etc/default/grub
+    else
+        echo "$1=$2" | sudo tee -a /etc/default/grub >/dev/null
+    fi
+}
+grub_key GRUB_THEME '"/boot/grub/themes/evergreen/theme.txt"'
+grub_key GRUB_GFXMODE '1920x1080x32,auto'
+grub_key GRUB_GFXPAYLOAD_LINUX keep
+for w in splash quiet; do
+    grep -qE "^GRUB_CMDLINE_LINUX_DEFAULT=.*\b$w\b" /etc/default/grub || \
+        sudo sed -i -E "s/^(GRUB_CMDLINE_LINUX_DEFAULT=[\"'])/\1$w /" /etc/default/grub
+done
+
+count() { sudo grep -cE "$2" "$1" || true; }
+ok=true
+sudo grub-mkconfig -o "$GRUB_CFG.evergreen" || ok=false
+if $ok; then
+    # GRUB gives these two no class, so they would have no icon
+    sudo sed -i -E "s/^(menuentry .*)(\\\$menuentry_id_option 'uefi-firmware')/\\1--class efi \\2/; s/^(submenu '[^']*') /\\1 --class submenu /" "$GRUB_CFG.evergreen"
+    sudo grub-script-check "$GRUB_CFG.evergreen" || ok=false
+    sudo grep -q "linux.*/vmlinuz-$base " "$GRUB_CFG.evergreen" || { err "No entry for $base"; ok=false; }
+    sudo grep -q "evergreen-safe" "$GRUB_CFG.evergreen" || { err "No 'last working setup' entry"; ok=false; }
+    if (( $(count "$GRUB_CFG" 'menuentry .*[Ww]indows') > 0 && $(count "$GRUB_CFG.evergreen" 'menuentry .*[Ww]indows') == 0 )); then
+        err "Windows is missing from the new menu"; ok=false
+    fi
+fi
+if ! $ok; then
+    sudo install -m 644 "$before" /etc/default/grub
+    sudo rm -f "$GRUB_CFG.evergreen" /etc/grub.d/42_evergreen_safe "$before"
+    err "The new boot menu did not pass the checks. The old menu is still in place."; exit 1
+fi
+sudo mv "$GRUB_CFG.evergreen" "$GRUB_CFG"; rm -f "$before"
+log "Boot menu installed"
+
+# ── 4. "Restart into ..." on the logout screen ───────────────────────────────
+sudo install -m 755 -o root -g root "$B/next-boot/evergreen-next-boot" /usr/local/bin/evergreen-next-boot
+rules="$(mktemp)"
+{
+    echo "# Written by modules/boot/setup.sh: choose the entry for the next restart, nothing else"
+    for t in windows firmware; do echo "$USER ALL=(root) NOPASSWD: /usr/local/bin/evergreen-next-boot $t"; done
+} >"$rules"
+if visudo -cqf "$rules"; then
+    sudo install -m 440 -o root -g root "$rules" /etc/sudoers.d/evergreen-next-boot
+    mkdir -p "$HOME/.config/systemd/user" "$STATE"
+    install -m 644 "$B/next-boot/evergreen-next-boot@.service" "$HOME/.config/systemd/user/evergreen-next-boot@.service"
+    systemctl --user daemon-reload || true
+    entries=
+    while read -r t; do
+        case "$t" in
+            windows)  entries+='{ target: "windows", label: "Restart into Windows" }, ' ;;
+            firmware) entries+='{ target: "firmware", label: "Restart into BIOS settings" }, ' ;;
+        esac
+    done < <(sudo /usr/local/bin/evergreen-next-boot --list)
+    if [[ -n "$entries" ]]; then
+        sed "s#/\*ENTRIES\*/#${entries%, }#" "$B/next-boot/NextBoot.qml" >"$STATE/NextBoot.qml"
+        log "Logout screen can restart into: $(sudo /usr/local/bin/evergreen-next-boot --list | xargs)"
+    fi
+else
+    warn "sudo rule not valid, so the logout screen gets no extra restart buttons"
+fi
+rm -f "$rules"
+
+log "Done. Restart to see it. If anything looks wrong, pick 'EndeavourOS, last working setup' in the boot menu,"
+echo "       then run: ./install.sh boot-undo"

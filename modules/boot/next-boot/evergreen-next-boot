@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# evergreen-next-boot windows|firmware: the next restart (only that one) goes there.
+# Root-owned, run through one exact sudoers rule per word. Picks an entry GRUB already has.
+set -euo pipefail
+cfg=/boot/grub/grub.cfg
+case "${1:-}" in
+    windows)  line="$(grep -m1 -E "^[[:space:]]*menuentry .*[Ww]indows" "$cfg")" ;;
+    firmware) line="$(grep -m1 -E "^[[:space:]]*menuentry .*'uefi-firmware'" "$cfg")" ;;
+    --list)
+        grep -qE "^[[:space:]]*menuentry .*[Ww]indows" "$cfg" && echo windows
+        grep -qE "^[[:space:]]*menuentry .*'uefi-firmware'" "$cfg" && echo firmware
+        exit 0 ;;
+    *) echo "usage: evergreen-next-boot windows|firmware" >&2; exit 2 ;;
+esac
+if [[ "$line" =~ menuentry_id_option[[:space:]]+[\'\"]([^\'\"]+)[\'\"] ]]; then id="${BASH_REMATCH[1]}"
+elif [[ "$line" =~ --id[[:space:]=]+[\'\"]?([^\'\"[:space:]]+) ]]; then id="${BASH_REMATCH[1]}"
+elif [[ "$line" =~ menuentry[[:space:]]+\'([^\']+)\' ]] || [[ "$line" =~ menuentry[[:space:]]+\"([^\"]+)\" ]]; then id="${BASH_REMATCH[1]}"
+else echo "cannot read the boot entry" >&2; exit 1; fi
+exec /usr/bin/grub-reboot "$id"

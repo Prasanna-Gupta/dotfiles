@@ -1,0 +1,11 @@
+{
+    "KPackageStructure": "Plasma/Shell",
+    "KPlugin": {
+        "Authors": [{ "Name": "Prasanna" }],
+        "Description": "Only the logout screen. If it fails to load, Plasma shows its own.",
+        "Id": "com.prasanna.evergreen.logout",
+        "Name": "Evergreen logout screen",
+        "Version": "1.0"
+    },
+    "X-Plasma-FallbackPackage": "org.kde.plasma.desktop"
+}

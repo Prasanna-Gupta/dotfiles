@@ -11,7 +11,7 @@
 #   evergreen the Night forest look: top bar, dock, launcher, wallpaper (saves your theme first)
 #   look      matching theme stack (Breeze/Papirus/borderless, Flatpak too) — changes your theme choices
 #   tiling    Krohnkite auto-tiling + conflict-free shortcuts
-#   boot      Plymouth splash + GRUB background from your wallpaper (rebuilds initramfs)
+#   boot      Night forest boot menu + splash, keeps a known-good entry (boot-undo reverts)
 #   panel     replace your panels with the minimal floating panel (backs up first)
 #   apps      install your app list (packages/apps.txt)
 #   cleanup   remove HyDE/old-theme leftovers (packages/remove.txt), asks first
@@ -61,6 +61,7 @@ for m in "${mods[@]}"; do
         nvidia)    bash "$DOTFILES/modules/nvidia/setup.sh" ;;
         system)    bash "$DOTFILES/modules/system/setup.sh" ;;
         boot)      bash "$DOTFILES/modules/boot/setup.sh" ;;
+        boot-undo) bash "$DOTFILES/modules/boot/undo.sh" ;;
         wayland)   bash "$DOTFILES/modules/wayland/setup.sh" ;;
         asus)      bash "$DOTFILES/modules/asus/setup.sh" ;;
         tiling)    bash "$DOTFILES/modules/tiling/setup.sh" ;;
