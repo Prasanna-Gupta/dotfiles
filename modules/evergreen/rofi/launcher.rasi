@@ -1,0 +1,65 @@
+/* Night forest launcher. Colours below are fallbacks: launcher.sh overrides
+   them with the wallpaper colours matugen writes. */
+configuration {
+    modi: "drun,run,filebrowser";
+    show-icons: false;
+    drun-display-format: "{name}";
+    display-drun: "󰕰";
+    display-run: "";
+    display-filebrowser: "";
+    font: "JetBrainsMono Nerd Font 11";
+}
+* {
+    bg: #111411;
+    field: #1d211c;
+    fg: #e1e3dc;
+    muted: #c1c9be;
+    accent: #2f5139;
+    on-accent: #c9ecce;
+    background-color: transparent;
+    text-color: @fg;
+}
+window {
+    width: 480px;
+    location: center;
+    anchor: center;
+    border-radius: 20px;
+    background-color: @bg;
+}
+mainbox { children: [ inputbar, listview, mode-switcher ]; }
+inputbar {
+    padding: 92px 36px;
+    spacing: 10px;
+    background-color: @field;
+    children: [ textbox-icon, entry ];
+}
+textbox-icon {
+    expand: false;
+    str: "";
+    padding: 11px 14px;
+    border-radius: 100%;
+    background-color: @bg;
+}
+entry {
+    padding: 11px 18px;
+    border-radius: 100%;
+    background-color: @bg;
+    placeholder: "Search";
+    placeholder-color: @muted;
+    cursor: text;
+}
+listview {
+    lines: 6;
+    columns: 1;
+    fixed-height: true;
+    scrollbar: false;
+    spacing: 4px;
+    padding: 18px 20px 8px;
+}
+element { padding: 11px 14px; border-radius: 100%; cursor: pointer; }
+element selected { background-color: @accent; text-color: @on-accent; }
+element-text { background-color: inherit; text-color: inherit; vertical-align: 0.5; }
+mode-switcher { padding: 8px 20px 20px; spacing: 10px; }
+button { padding: 11px; border-radius: 100%; text-color: @muted; cursor: pointer; }
+button selected { background-color: @accent; text-color: @on-accent; }
+error-message { padding: 24px; background-color: @bg; }

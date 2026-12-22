@@ -5,6 +5,7 @@
 ## Plasma
 | Keys | Action |
 |---|---|
+| `Meta+Space` | Night forest launcher (after `./install.sh evergreen`) |
 | `Meta` | App launcher |
 | `Alt+Space` | KRunner: search apps, files, calculate, convert units |
 | `Ctrl+Alt+T` | Terminal (kitty) |
