@@ -23,6 +23,8 @@ bash "$DOTFILES/modules/kde/look.sh"
 symlink "$DOTFILES/modules/kde/look-and-feel/com.prasanna.desktop" \
     "$HOME/.local/share/plasma/look-and-feel/com.prasanna.desktop"
 kwrite kdeglobals KDE LookAndFeelPackage com.prasanna.desktop
+# "Dark" in KDE's light/dark switch means this look, not Breeze Dark
+kwrite kdeglobals KDE DefaultDarkLookAndFeel com.prasanna.desktop
 
 # Launcher: command, app entry (the panel button uses it), Meta+Space
 symlink "$E/launcher.sh" "$HOME/.local/bin/prasanna-launcher"
@@ -38,7 +40,7 @@ have kbuildsycoca6 && run kbuildsycoca6 >/dev/null 2>&1 || true
 # Wallpaper. Its first Material You colour is the teal sky; ncolor=1 picks the forest green.
 KMY="$HOME/.config/kde-material-you-colors/config.conf"
 # Spec 2021 is the one matugen uses, so KDE, kitty and the launcher share surfaces.
-# Konsole is solid like kitty.
+# glass.sh sets the Konsole opacity to match kitty.
 if [[ -f "$KMY" ]]; then
     for kv in "ncolor = 1" "spec_version = 2021" "konsole_opacity = 100" "konsole_opacity_dark = 100"; do
         key="${kv%% *}"
@@ -88,6 +90,9 @@ bash "$DOTFILES/modules/theming/daemon.sh"
 # Bar + dock
 bash "$DOTFILES/modules/kde/panel.sh" "$E/panels.js"
 bash "$E/pager.sh"
+
+# Dark frosted glass, last: it changes the bar, dock, app style and title bars set above
+bash "$E/glass.sh"
 
 log "Night forest applied. Log out and back in once for Meta+Space and window borders."
 info "Undo everything: ./scripts/theme-backup.sh restore"

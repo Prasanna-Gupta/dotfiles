@@ -5,13 +5,19 @@ cursorTheme=Bibata-Modern-Ice
 ColorScheme=MaterialYouDark
 
 [kdeglobals][Icons]
-Theme=Papirus-Dark
+Theme=Gruvbox-Plus-Dark
 
 [kdeglobals][KDE]
-widgetStyle=Breeze
+widgetStyle=Darkly
 
 [kwinrc][WindowSwitcher]
 LayoutName=org.kde.breeze.desktop
 
+[kwinrc][org.kde.kdecoration2]
+library=org.kde.klassy
+theme=Klassy
+ButtonsOnLeft=XIA
+ButtonsOnRight=
+
 [plasmarc][Theme]
-name=default
+name=prasanna-glass

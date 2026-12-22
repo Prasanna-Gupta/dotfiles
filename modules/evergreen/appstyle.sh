@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Application style: Darkly (buttons, menus, tabs, scroll bars), solid and rounded.
+# Application style: Darkly (buttons, menus, tabs, scroll bars), rounded.
+# Solid here; glass.sh makes the frames see-through afterwards.
 # Applied only if it loads without crashing; otherwise Breeze stays.
 set -euo pipefail
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
