@@ -41,7 +41,7 @@ FocusScope {
     Text {
         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 24 }
         text: tile.label
-        color: tile.lit ? "#ffffff" : tile.colors.text
+        color: tile.lit ? tile.colors.onLit : tile.colors.text
         font { family: "Inter"; pixelSize: 16; weight: Font.Medium }
     }
     MouseArea {

@@ -51,7 +51,7 @@ Row {
                 id: caption
                 anchors.centerIn: parent
                 text: row.failed ? "Could not set that up" : pill.modelData.label
-                color: pill.lit ? "#ffffff" : pill.ink
+                color: pill.lit ? (accent.item ? accent.item.onLit : "#ffffff") : pill.ink
                 font { family: "Inter"; pixelSize: 15; weight: Font.Medium }
             }
             MouseArea {

@@ -10,7 +10,8 @@ DETAILS="${TMPDIR:-/tmp}/kde-material-you-colors-$(id -un).json"
 [[ -f "$KMY" && -O "$DETAILS" ]] || { echo "kde-material-you-colors has not run yet — skipped"; exit 0; }
 
 wp="$(/usr/bin/python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["wallpaper"]["data"])' "$DETAILS")"
-if [[ -f "$wp" ]]; then now="$(sha256sum <"$wp")"; else now="$wp"; fi     # a plain colour has no file
+# The picking rules count too: new rules decide again. A plain colour has no file.
+if [[ -f "$wp" ]]; then now="$(cat "$wp" "$PRASANNA_THEMING/lib/pick_colour.py" | sha256sum)"; else now="$wp"; fi
 [[ "$now" == "$(cat "$STATE_DIR/source-for" 2>/dev/null || true)" ]] && { echo "Same wallpaper as last time"; exit 0; }
 
 read -r ncolor scheme_variant < <(/usr/bin/python3 "$PRASANNA_THEMING/lib/pick_colour.py" "$DETAILS") \

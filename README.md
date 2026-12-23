@@ -66,8 +66,8 @@ wallpaper. Change the wallpaper and the launcher, terminal, folders and login sc
 wallpaper blurred behind. Change `GLASS_OPACITY` in `modules/evergreen/glass.conf` (100 = solid), then run
 `modules/evergreen/glass.sh`. The launcher stays solid because KWin cannot blur behind rofi.
 
-Colours are never tied to one wallpaper: the hue that covers most of the picture becomes the accent, and
-strong colours stay strong (`modules/theming/lib/pick_colour.py`). To choose yourself, set `ncolor` and
+Colours are never tied to one wallpaper: the colour that covers most of the picture becomes the
+accent, strong colours stay strong, and a black-and-white picture gives a grey accent (`modules/theming/lib/pick_colour.py`). To choose yourself, set `ncolor` and
 `scheme_variant` in `~/.config/kde-material-you-colors/config.conf`; they stay until the next wallpaper.
 
 ## Utilities

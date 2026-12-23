@@ -18,4 +18,7 @@ while IFS= read -r out; do
 done < <(grep -E '^output_path' "$CONFIG")
 
 matugen color hex "${SEED:-$ACCENT}" --type "${MATUGEN_TYPE:-scheme-tonal-spot}" --mode dark --config "$CONFIG"
+if [[ "${MATUGEN_TYPE:-}" == scheme-fidelity ]]; then
+    /usr/bin/python3 "$(dirname "$(readlink -f "$0")")/../lib/strong_accent.py" "$STATE_DIR/colors.json" "$SEED"
+fi
 echo "matugen rendered templates from ${SEED:-$ACCENT}"
