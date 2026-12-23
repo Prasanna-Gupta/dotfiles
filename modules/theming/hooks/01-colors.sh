@@ -21,10 +21,23 @@ else
     echo "Could not parse accent: '$raw'"; exit 1
 fi
 
+# What matugen starts from. KDE's accent is already softened, which is what the soft style
+# (variant 5) wants; the others start from the wallpaper's own colour, or red turns brown.
+seed="$hex" type=scheme-tonal-spot
+variant="$(sed -n 's/^scheme_variant *= *//p' "$HOME/.config/kde-material-you-colors/config.conf" 2>/dev/null | head -1 || true)"
+types=(content expressive fidelity monochrome neutral tonal-spot vibrant rainbow fruit-salad)
+details="${TMPDIR:-/tmp}/kde-material-you-colors-$(id -un).json"
+if [[ "$variant" =~ ^[0-8]$ && "$variant" != 5 && -O "$details" ]]; then
+    source_hex="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["seed"]["color"])' "$details" 2>/dev/null || true)"
+    [[ "$source_hex" =~ ^#[0-9a-fA-F]{6}$ ]] && seed="${source_hex,,}" type="scheme-${types[$variant]}"
+fi
+
 cat >"$STATE_DIR/accent.env" <<ENV
 ACCENT=$hex
 ACCENT_R=$((16#${hex:1:2}))
 ACCENT_G=$((16#${hex:3:2}))
 ACCENT_B=$((16#${hex:5:2}))
+SEED=$seed
+MATUGEN_TYPE=$type
 ENV
-echo "Accent: $hex"
+echo "Accent: $hex, from $seed ($type)"

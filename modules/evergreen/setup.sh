@@ -40,7 +40,8 @@ have kbuildsycoca6 && run kbuildsycoca6 >/dev/null 2>&1 || true
 # The running session would write its old shortcuts back, so change them there as well
 run /usr/bin/python3 "$E/keys.py" || warn "Windows key: run modules/evergreen/keys.py inside Plasma"
 
-# Wallpaper. Its first Material You colour is the teal sky; ncolor=1 picks the forest green.
+# Wallpaper. Its first Material You colour is the teal sky; ncolor=1 picks the forest green
+# (theming hook 00 goes back to the main colour for any other wallpaper).
 KMY="$HOME/.config/kde-material-you-colors/config.conf"
 # Spec 2021 is the one matugen uses, so KDE, kitty and the launcher share surfaces.
 # glass.sh sets the Konsole opacity to match kitty.

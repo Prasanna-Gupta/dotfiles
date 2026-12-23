@@ -64,6 +64,7 @@ if [[ "$DRY_RUN" != true ]]; then
     cp -R "$DOTFILES/modules/evergreen/logout-shell" "$PKG.new"
     rm -rf "$PKG"
     mv "$PKG.new" "$PKG"
+    bash "$DOTFILES/modules/theming/lib/logout_accent.sh"
     printf '# Written by modules/evergreen/screens.sh. Delete this file to get the stock logout screen back.\n[D-BUS Service]\nName=org.kde.LogoutPrompt\nExec=/usr/bin/env PLASMA_DEFAULT_SHELL=%s %s\n' \
         "$PKG" "$greeter" >"$MINE"
 fi

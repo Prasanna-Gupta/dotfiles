@@ -32,3 +32,5 @@ if [[ -f "$rasi" && "$bg" =~ ^#[0-9a-fA-F]{6}$ && "$fg" =~ ^#[0-9a-fA-F]{6}$ ]];
     sed -i -E "s/^( *accent:).*/\1 $bg;/; s/^( *on-accent:).*/\1 $fg;/" "$rasi"
     echo "Launcher highlight: $bg"
 fi
+
+bash "$(dirname "$(readlink -f "$0")")/../lib/logout_accent.sh"

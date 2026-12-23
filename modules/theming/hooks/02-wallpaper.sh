@@ -4,20 +4,17 @@ set -euo pipefail
 : "${STATE_DIR:=${XDG_STATE_HOME:-$HOME/.local/state}/prasanna}"
 : "${PRASANNA_THEMING:=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"
 
-CONFIG="$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc"
 SDDM_BG_DIR="/usr/share/sddm/themes/silent/backgrounds"
 
-wp="$(awk '/\[Wallpaper\]\[org\.kde\.image\]\[General\]/{f=1;next} /^\[/{f=0} f&&/^Image=/{sub(/^Image=/,"");print;exit}' "$CONFIG")"
-[[ -z "$wp" ]] && wp="$(grep -m1 '^Image=' "$CONFIG" | cut -d= -f2- || true)"
+wp="$(/usr/bin/python3 "$PRASANNA_THEMING/lib/current_wallpaper.py")"
 [[ -n "$wp" ]] || { echo "No wallpaper picked yet (Plasma default) — skipped"; exit 0; }
-wp="${wp#file://}"
-wp="$(printf '%b' "${wp//%/\\x}")"   # undo %20 etc.
 
-# Slideshow / folder wallpapers: pick the newest image inside
-if [[ -d "$wp" ]]; then
-    wp="$(find "$wp" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) -printf '%T@ %p\n' | sort -nr | head -1 | cut -d' ' -f2-)"
+# KDE's own wallpapers are JPEG XL, which Pillow and the login screen cannot read
+if [[ "${wp,,}" == *.jxl ]]; then
+    command -v djxl >/dev/null || { echo "Cannot read $wp (install libjxl)"; exit 1; }
+    djxl "$wp" "$STATE_DIR/wallpaper-converted.png" 2>/dev/null
+    wp="$STATE_DIR/wallpaper-converted.png"
 fi
-[[ -f "$wp" ]] || { echo "Wallpaper not found: '$wp'"; exit 1; }
 
 cp -f "$wp" "$STATE_DIR/wallpaper"
 echo "Wallpaper: $wp"

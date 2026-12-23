@@ -67,8 +67,9 @@ wallpaper blurred behind. Change `GLASS_OPACITY` in `modules/evergreen/glass.con
 `modules/evergreen/glass.sh`. The launcher stays solid because KWin cannot blur behind rofi.
 
 It sets `ncolor = 1` in kde-material-you-colors, because the bundled wallpaper's first colour
-is the teal sky and its second is the forest green. Set it back to 0 if another wallpaper
-picks an odd accent.
+is the teal sky and its second is the forest green. Any other wallpaper uses its main
+colour (`ncolor = 0`) at full strength (`scheme_variant = 2`). Values you set yourself stay until you
+change the wallpaper.
 
 ## Utilities
 

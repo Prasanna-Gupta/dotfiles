@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 03 — ONE matugen run, seeded from the KDE accent, renders every template:
+# 03 — ONE matugen run, seeded by hook 01, renders every template:
 #      kitty theme (live reload), SDDM colours, colors.json for later hooks.
 set -euo pipefail
 : "${STATE_DIR:=${XDG_STATE_HOME:-$HOME/.local/state}/prasanna}"
@@ -17,5 +17,5 @@ while IFS= read -r out; do
     fi
 done < <(grep -E '^output_path' "$CONFIG")
 
-matugen color hex "$ACCENT" --mode dark --config "$CONFIG"
-echo "matugen rendered templates from $ACCENT"
+matugen color hex "${SEED:-$ACCENT}" --type "${MATUGEN_TYPE:-scheme-tonal-spot}" --mode dark --config "$CONFIG"
+echo "matugen rendered templates from ${SEED:-$ACCENT}"

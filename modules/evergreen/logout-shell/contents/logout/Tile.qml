@@ -1,10 +1,11 @@
 import QtQuick
 
-// One big button: dark glass, green when focused or hovered
+// One big button: dark glass, the accent colour when focused or hovered
 FocusScope {
     id: tile
     property string label
     property string icon
+    property color litColor: "#3f7a54"
     signal triggered()
 
     readonly property bool lit: activeFocus || mouse.containsMouse
@@ -26,7 +27,7 @@ FocusScope {
     Rectangle {
         anchors.fill: parent
         radius: 24
-        color: tile.lit ? "#3f7a54" : "#e60a0f0f"
+        color: tile.lit ? tile.litColor : "#e60a0f0f"
         border { width: 1; color: tile.lit ? "#66f3e9c6" : "#1fffffff" }
         scale: mouse.pressed ? 0.96 : 1
         Behavior on color { ColorAnimation { duration: 120 } }

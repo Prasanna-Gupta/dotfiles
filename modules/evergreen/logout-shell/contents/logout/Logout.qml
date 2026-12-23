@@ -32,6 +32,7 @@ FocusScope {
     readonly property bool restarting: sdtype === ShutdownType.ShutdownTypeReboot
     readonly property bool halting: sdtype === ShutdownType.ShutdownTypeHalt
     readonly property color cream: "#f3e9c6"
+    readonly property color lit: accent.item ? accent.item.lit : "#3f7a54"
 
     property int remaining: 30
     property bool counting: !showAll
@@ -45,6 +46,8 @@ FocusScope {
             logoutRequested();
         }
     }
+
+    Loader { id: accent; source: "Accent.qml" }   // follows the wallpaper
 
     focus: true
     Shortcut { sequence: "Escape"; onActivated: root.cancelRequested() }
@@ -113,40 +116,47 @@ FocusScope {
             spacing: 18
 
             Tile {
+                litColor: root.lit
                 label: "Sleep"; icon: "sleep"
                 focus: root.showAll   // so a stray Enter never turns the laptop off
                 visible: root.showAll && spdMethods.SuspendState
                 onTriggered: root.suspendRequested(2)
             }
             Tile {
+                litColor: root.lit
                 label: "Hibernate"; icon: "hibernate"
                 visible: root.showAll && root.offerHibernate && spdMethods.HibernateState
                 onTriggered: root.suspendRequested(4)
             }
             Tile {
+                litColor: root.lit
                 label: "Lock"; icon: "lock"
                 visible: root.showAll
                 onTriggered: root.lockScreenRequested()
             }
             Tile {
+                litColor: root.lit
                 label: "Log out"; icon: "logout"
                 visible: canLogout && (root.showAll || (!root.restarting && !root.halting))
                 focus: !root.showAll && !root.restarting && !root.halting
                 onTriggered: root.logoutRequested()
             }
             Tile {
+                litColor: root.lit
                 label: "Restart"; icon: "restart"
                 visible: maysd && (root.showAll || root.restarting)
                 focus: root.restarting
                 onTriggered: softwareUpdatePending ? root.rebootUpdateRequested() : root.rebootRequested()
             }
             Tile {
+                litColor: root.lit
                 label: "Shut down"; icon: "shutdown"
                 visible: maysd && (root.showAll || root.halting)
                 focus: root.halting
                 onTriggered: softwareUpdatePending ? root.haltUpdateRequested() : root.haltRequested()
             }
             Tile {
+                litColor: root.lit
                 label: "Cancel"; icon: "cancel"
                 visible: !root.showAll
                 onTriggered: root.cancelRequested()
