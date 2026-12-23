@@ -56,13 +56,16 @@ trap 'exit 1' TERM INT
 
 update() {
     echo "$1" >"$FAILED"      # until it has worked
-    local id="$1" kver base new files old_size new_size f
+    local was id="$1" kver base new files old_size new_size f
     kver="$(uname -r)"
     # After a kernel update /boot holds a kernel that has not been tried yet: leave it alone
     [[ -f "/usr/lib/modules/$kver/pkgbase" ]] || { rm -f "$FAILED"; echo "Kernel updated since this start, trying again after a restart"; exit 0; }
+    # First let this start be kept as the "last working setup" (three minutes in)
+    [[ "$(cat "$SAFE/version" 2>/dev/null || true)" == "$kver" ]] || { rm -f "$FAILED"; echo "This kernel is not kept as working yet, trying again later"; exit 0; }
     base="$(<"/usr/lib/modules/$kver/pkgbase")"
     image="/boot/initramfs-$base.img"; new="$image.evergreen-new"
     [[ -f "$image" && -f "$SAFE/initramfs.img" ]] || die "Expected $image and $SAFE/initramfs.img"
+    was="$(stat -c '%i %y %s' "$image" "/boot/vmlinuz-$base")"
     (( $(df --output=avail -m /boot | tail -1) >= 1024 )) || die "Less than 1 GB free on /boot"
 
     mkdir -p "$work/in"; rm -f "$work/in"/*
@@ -91,8 +94,8 @@ update() {
     done
     old_size="$(stat -c %s "$SAFE/initramfs.img")"; new_size="$(stat -c %s "$new")"
     (( new_size * 100 >= old_size * 85 )) || die "The new boot image is much smaller than the old one, which stays in place."
-    # pacman may have put a new kernel in place during the build; its boot image must stay
-    [[ -f "/usr/lib/modules/$kver/pkgbase" && ! -e /var/lib/pacman/db.lck ]] || { rm -f "$FAILED"; echo "Packages are being updated, trying again later"; exit 0; }
+    # An update may have put a newer kernel or boot image in place meanwhile; that one must stay
+    [[ "$(stat -c '%i %y %s' "$image" "/boot/vmlinuz-$base")" == "$was" && -f "/usr/lib/modules/$kver/pkgbase" && ! -e /var/lib/pacman/db.lck ]] || { rm -f "$FAILED"; echo "Packages are being updated, trying again later"; exit 0; }
     sync "$new"; mv "$new" "$image"; sync /boot
     rm -rf "$SPLASH.old"
 
