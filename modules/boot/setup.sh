@@ -12,8 +12,9 @@
 #     BitLocker see no change
 # Undo: ./install.sh boot-undo
 #
-# ./install.sh boot-wallpaper runs this with --wallpaper: only the pictures and the
-# splash are remade for the current wallpaper, the menu entries stay as they are.
+# Afterwards both follow the wallpaper by themselves (modules/boot/auto).
+# ./install.sh boot-wallpaper runs this with --wallpaper: it sets that up on an older
+# install and updates the pictures right away. The menu entries stay as they are.
 set -euo pipefail
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # shellcheck source=../../lib/common.sh
@@ -23,6 +24,7 @@ STATE="${XDG_STATE_HOME:-$HOME/.local/state}/prasanna"
 BACKUP=/var/lib/prasanna/boot-backup
 SAFE=/boot/evergreen-safe
 THEME=/usr/share/plymouth/themes/evergreen
+PICTURES=/var/lib/prasanna/boot-pictures
 DROPIN=/etc/mkinitcpio.conf.d/zz-evergreen-plymouth.conf
 GRUB_CFG=/boot/grub/grub.cfg
 
@@ -47,21 +49,39 @@ if [[ "$DRY_RUN" == true ]]; then
     exit 0
 fi
 
+# ── Automatic updates: a system service that only takes pictures from you ─────
+# Its script is a root-owned copy, so a program in your account cannot change what runs.
+automatic() {
+    sudo install -D -m 755 -o root -g root "$B/auto/evergreen-boot-pictures" /usr/local/bin/evergreen-boot-pictures
+    for u in service path timer; do
+        sudo install -m 644 -o root -g root "$B/auto/evergreen-boot-pictures.$u" "/etc/systemd/system/evergreen-boot-pictures.$u"
+    done
+    sudo install -d -m 755 -o root -g root /var/lib/prasanna
+    sudo install -d -m 755 -o "$USER" "$PICTURES"
+    STATE_DIR="$STATE" bash "$DOTFILES/modules/theming/hooks/09-boot.sh"
+    sudo systemctl daemon-reload
+}
+watch() { sudo systemctl enable --now evergreen-boot-pictures.path evergreen-boot-pictures.timer; }
+if $ART_ONLY; then
+    automatic
+    info "Building the new boot image beside the old one (about a minute)"
+    sudo /usr/local/bin/evergreen-boot-pictures --now || { err "The boot screens were not updated. The old ones are still in place."; exit 1; }
+    watch
+    log "Boot menu and splash match your wallpaper. From now on they follow it without a password."
+    exit 0
+fi
+
 # ── Pictures: a dark copy of the wallpaper, and its accent for the chosen entry ─
 art="$(mktemp -d)"; trap 'rm -rf "$art"' EXIT
 cp -R "$B/grub" "$B/plymouth" "$art/"      # holds the Night forest pictures already
 wp="$STATE/wallpaper"; [[ -f "$wp" ]] || wp="$DOTFILES/wallpapers/night-forest.png"
-if ! cmp -s "$wp" "$DOTFILES/wallpapers/night-forest.png"; then
-    ACCENT="$(sed -n 's/^ACCENT=//p' "$STATE/accent.env" 2>/dev/null || true)"
-    if ! python3 "$B/art/from_wallpaper.py" "$wp" "${ACCENT:-#3f7a54}" "$art/grub" "$art/plymouth"; then
-        if $ART_ONLY; then err "Could not make pictures from this wallpaper. Nothing was changed."; exit 1; fi
-        warn "Could not use this wallpaper, so the boot screens show Night forest"
-        rm -rf "$art/grub" "$art/plymouth"; cp -R "$B/grub" "$B/plymouth" "$art/"
-    fi
+ACCENT="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["accent"])' "$STATE/colors.json" 2>/dev/null || true)"
+if [[ -z "$ACCENT" ]] || ! python3 "$B/art/from_wallpaper.py" "$wp" "$ACCENT" "$art/grub" "$art/plymouth"; then
+    warn "No wallpaper colours yet, so the boot screens show Night forest"
+    rm -rf "$art/grub" "$art/plymouth"; cp -R "$B/grub" "$B/plymouth" "$art/"
 fi
 
 # ── 1. Keep what works now ───────────────────────────────────────────────────
-if ! $ART_ONLY; then
 if ! sudo test -d "$BACKUP"; then
     sudo mkdir -p "$BACKUP"
     for f in /etc/default/grub "$GRUB_CFG" /etc/plymouth/plymouthd.conf; do
@@ -77,7 +97,6 @@ for u in evergreen-keep-working.service evergreen-keep-working.timer; do sudo in
 sudo systemctl daemon-reload
 sudo systemctl enable evergreen-keep-working.timer
 log "Working setup kept in $SAFE ($kver)"
-fi
 
 # ── 2. Boot splash ───────────────────────────────────────────────────────────
 sudo rm -rf "$THEME.old"
@@ -95,8 +114,6 @@ CONF
 
 undo_splash() {
     if sudo test -d "$THEME.old"; then sudo rm -rf "$THEME"; sudo mv "$THEME.old" "$THEME"; fi
-    # The splash was already in place: only the pictures go back
-    ! $ART_ONLY || return 0
     sudo rm -f "$DROPIN"
     if sudo test -f "$BACKUP/plymouthd.conf"; then sudo cp "$BACKUP/plymouthd.conf" /etc/plymouth/plymouthd.conf; else sudo rm -f /etc/plymouth/plymouthd.conf; fi
 }
@@ -152,11 +169,6 @@ sudo mkdir -p /boot/grub/themes/evergreen.new
 sudo cp -R "$art/grub/." /boot/grub/themes/evergreen.new/
 sudo rm -rf /boot/grub/themes/evergreen
 sudo mv /boot/grub/themes/evergreen.new /boot/grub/themes/evergreen
-sha256sum <"$wp" >"$STATE/boot-wallpaper"   # theming hook 02 compares against this
-if $ART_ONLY; then
-    log "Boot menu and splash match your wallpaper. You will see them at the next start."
-    exit 0
-fi
 sudo install -m 755 "$B/safe/42_evergreen_safe" /etc/grub.d/42_evergreen_safe
 
 before="$(mktemp)"; cat /etc/default/grub >"$before"
@@ -207,7 +219,16 @@ fi
 sudo mv "$GRUB_CFG.evergreen" "$GRUB_CFG"; rm -f "$before"
 log "Boot menu installed"
 
-# ── 4. "Restart into ..." on the logout screen ───────────────────────────────
+# ── 4. Follow the wallpaper from now on ──────────────────────────────────────
+if automatic; then
+    # The pictures were built in just now
+    ! [[ -f "$PICTURES/ready" ]] || sudo install -m 644 "$PICTURES/ready" "$PICTURES.done"
+    watch
+else
+    warn "The boot screens will not follow the wallpaper. Try: ./install.sh boot-wallpaper"
+fi
+
+# ── 5. "Restart into ..." on the logout screen ───────────────────────────────
 sudo install -m 755 -o root -g root "$B/next-boot/evergreen-next-boot" /usr/local/bin/evergreen-next-boot
 rules="$(mktemp)"
 {

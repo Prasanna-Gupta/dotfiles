@@ -1,0 +1,9 @@
+[Unit]
+Description=Boot menu and splash follow the wallpaper
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/evergreen-boot-pictures
+Nice=15
+IOSchedulingClass=idle
+TimeoutStartSec=30min

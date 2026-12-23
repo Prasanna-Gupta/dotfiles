@@ -14,7 +14,7 @@
 #   screens   only the Night forest lock and logout screens (part of evergreen)
 #   login     login screen that looks like the lock screen (login-undo reverts)
 #   boot      boot menu + splash from your wallpaper, keeps a known-good entry (boot-undo reverts)
-#   boot-wallpaper  redo the boot menu and splash for the current wallpaper
+#   boot-wallpaper  update the boot menu and splash now, and let them follow the wallpaper
 #   panel     replace your panels with the minimal floating panel (backs up first)
 #   apps      install your app list (packages/apps.txt)
 #   cleanup   remove HyDE/old-theme leftovers (packages/remove.txt), asks first

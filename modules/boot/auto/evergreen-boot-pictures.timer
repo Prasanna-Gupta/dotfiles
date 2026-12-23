@@ -1,0 +1,9 @@
+[Unit]
+Description=Catch up on boot screen pictures missed by a shutdown or an update
+
+[Timer]
+OnBootSec=5min
+OnUnitInactiveSec=30min
+
+[Install]
+WantedBy=timers.target

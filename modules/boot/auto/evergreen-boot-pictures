@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+# Put new pictures into the boot menu and the boot splash. Root-owned copy of
+# modules/boot/auto/evergreen-boot-pictures, started by evergreen-boot-pictures.path when
+# theming hook 09 leaves pictures in /var/lib/prasanna/boot-pictures ("--now": do not wait).
+#
+# That folder is the only thing it takes from your account, so no password is needed:
+#   - only picture files with known names and sizes are used, read with your rights,
+#     and nothing from there is ever run
+#   - the new boot image is made beside the old one, checked, and only then swapped in,
+#     so a failed or interrupted run leaves the laptop starting as before
+#   - the menu entries and the EFI partition are not touched
+set -euo pipefail
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin LC_ALL=C
+IN=/var/lib/prasanna/boot-pictures
+DONE=/var/lib/prasanna/boot-pictures.done
+SAFE=/boot/evergreen-safe
+SPLASH=/usr/share/plymouth/themes/evergreen
+MENU=/boot/grub/themes/evergreen
+FAILED=/run/evergreen-boot-pictures.failed      # cleared by a restart
+WAIT=60; [[ "${1:-}" != --now ]] || WAIT=0
+
+exec 9>/run/evergreen-boot-pictures.lock
+flock 9
+die() { echo "$*" >&2; exit 1; }
+# An earlier run was cut off half way: start from the pictures that were there before
+restore() {
+    local d
+    for d in "$SPLASH" "$MENU"; do
+        if [[ -d "$d.old" ]]; then rm -rf "$d"; mv "$d.old" "$d"; fi
+        rm -rf "$d.new"
+    done
+}
+restore
+[[ -d "$IN" && ! -L "$IN" && -d "$SPLASH" && -d "$MENU" ]] || die "The boot look is not installed"
+owner="$(stat -c %U "$IN")"
+
+# Read with the owner's rights, so a link to a private file gives nothing
+fetch() { timeout 10 runuser -u "$owner" -- head -c 8000001 -- "$IN/$1"; }
+number() { od -An -j "$2" -N 4 -tu1 "$1" | awk '{print $1*16777216 + $2*65536 + $3*256 + $4}'; }
+valid_png() {   # file, smallest and largest width, smallest and largest height
+    local size w h
+    size="$(stat -c %s "$1")"
+    (( size > 40 && size <= 8000000 )) || return 1
+    [[ "$(od -An -N 8 -tx1 "$1" | tr -d ' \n')" == 89504e470d0a1a0a ]] || return 1
+    w="$(number "$1" 16)"; h="$(number "$1" 20)"
+    (( w >= $2 && w <= $3 && h >= $4 && h <= $5 ))
+}
+
+work="$(mktemp -d)"; image=
+cleanup() {
+    rm -rf "$work"; [[ -z "$image" ]] || rm -f "$image.evergreen-new"
+    restore
+}
+trap cleanup EXIT
+trap 'exit 1' TERM INT
+
+update() {
+    echo "$1" >"$FAILED"      # until it has worked
+    local id="$1" kver base new files old_size new_size f
+    kver="$(uname -r)"
+    # After a kernel update /boot holds a kernel that has not been tried yet: leave it alone
+    [[ -f "/usr/lib/modules/$kver/pkgbase" ]] || { rm -f "$FAILED"; echo "Kernel updated since this start, trying again after a restart"; exit 0; }
+    base="$(<"/usr/lib/modules/$kver/pkgbase")"
+    image="/boot/initramfs-$base.img"; new="$image.evergreen-new"
+    [[ -f "$image" && -f "$SAFE/initramfs.img" ]] || die "Expected $image and $SAFE/initramfs.img"
+    (( $(df --output=avail -m /boot | tail -1) >= 1024 )) || die "Less than 1 GB free on /boot"
+
+    mkdir -p "$work/in"; rm -f "$work/in"/*
+    fetch background.png >"$work/in/background.png"
+    valid_png "$work/in/background.png" 1920 1920 1080 1080 || die "background.png is not a 1920x1080 PNG"
+    for f in c e n ne nw s se sw w; do
+        fetch "item_$f.png" >"$work/in/item_$f.png"
+        valid_png "$work/in/item_$f.png" 1 64 1 64 || die "item_$f.png is not a small PNG"
+    done
+
+    # Splash: the new picture has to be in its folder while the boot image is built
+    rm -rf "$SPLASH.new"; cp -a "$SPLASH" "$SPLASH.new"
+    install -m 644 "$work/in/background.png" "$SPLASH.new/backdrop.png"
+    mv "$SPLASH" "$SPLASH.old"; mv "$SPLASH.new" "$SPLASH"
+    rm -f "$new"
+    if command -v mkinitcpio >/dev/null && [[ -f "/etc/mkinitcpio.d/$base.preset" ]]; then
+        mkinitcpio -k "$kver" -g "$new" || die "The new boot image failed to build. The old one is still in place."
+        files="$(lsinitcpio "$new")"
+    else
+        dracut --force --kver "$kver" "$new" || die "The new boot image failed to build. The old one is still in place."
+        files="$(lsinitrd "$new")"
+    fi
+    for f in plymouth/themes/evergreen/evergreen.script plymouth/themes/evergreen/backdrop.png \
+        plymouth/themes/evergreen/entry.png plymouth/script.so plymouthd; do
+        grep -q "$f" <<<"$files" || die "Missing in the new boot image: $f. The old one is still in place."
+    done
+    old_size="$(stat -c %s "$SAFE/initramfs.img")"; new_size="$(stat -c %s "$new")"
+    (( new_size * 100 >= old_size * 85 )) || die "The new boot image is much smaller than the old one, which stays in place."
+    # pacman may have put a new kernel in place during the build; its boot image must stay
+    [[ -f "/usr/lib/modules/$kver/pkgbase" && ! -e /var/lib/pacman/db.lck ]] || { rm -f "$FAILED"; echo "Packages are being updated, trying again later"; exit 0; }
+    sync "$new"; mv "$new" "$image"; sync /boot
+    rm -rf "$SPLASH.old"
+
+    # Boot menu: pictures only
+    rm -rf "$MENU.new"; cp -a "$MENU" "$MENU.new"
+    install -m 644 "$work/in"/*.png "$MENU.new/"
+    sync "$MENU.new"/*.png
+    rm -rf "$MENU.old"; mv "$MENU" "$MENU.old"; mv "$MENU.new" "$MENU"; rm -rf "$MENU.old"
+    echo "$id" >"$DONE"; rm -f "$FAILED"
+    echo "Boot menu and splash match the wallpaper"
+}
+
+# Building takes about a minute, so wait until the wallpaper has stayed the same for one.
+# systemd does not watch the folder while this runs, so look again after each update.
+while true; do
+    id="$(fetch ready 2>/dev/null | head -c 64 || true)"
+    [[ "$id" =~ ^[0-9a-f]{64}$ ]] || { echo "No pictures yet"; exit 0; }
+    [[ "$id" != "$(cat "$DONE" 2>/dev/null || true)" ]] || exit 0
+    [[ "$WAIT" == 0 || "$id" != "$(cat "$FAILED" 2>/dev/null || true)" ]] || die "These pictures failed before. See: journalctl -b -u evergreen-boot-pictures"
+    sleep "$WAIT"
+    [[ "$(fetch ready 2>/dev/null | head -c 64 || true)" == "$id" ]] || continue
+    for _ in {1..60}; do [[ -e /var/lib/pacman/db.lck ]] || break; sleep 10; done
+    update "$id"
+done

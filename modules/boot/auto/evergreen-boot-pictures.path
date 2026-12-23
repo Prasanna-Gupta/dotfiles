@@ -1,0 +1,8 @@
+[Unit]
+Description=Watch for new boot screen pictures
+
+[Path]
+PathChanged=/var/lib/prasanna/boot-pictures/ready
+
+[Install]
+WantedBy=paths.target

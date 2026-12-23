@@ -9,6 +9,9 @@ step "Boot look: undo"
 sudo test -f "$BACKUP/grub" || { err "No backup in $BACKUP, so there is nothing to undo"; exit 1; }
 run sudo cp -a "$BACKUP/grub" /etc/default/grub
 run sudo systemctl disable --now evergreen-keep-working.timer || true
+run sudo systemctl disable --now evergreen-boot-pictures.path evergreen-boot-pictures.timer || true
+run sudo rm -rf /etc/systemd/system/evergreen-boot-pictures.{service,path,timer} /usr/local/bin/evergreen-boot-pictures \
+    /var/lib/prasanna/boot-pictures /var/lib/prasanna/boot-pictures.done
 run sudo rm -f /etc/systemd/system/evergreen-keep-working.service /etc/systemd/system/evergreen-keep-working.timer \
     /usr/local/bin/evergreen-keep-working /etc/mkinitcpio.conf.d/zz-evergreen-plymouth.conf /etc/grub.d/42_evergreen_safe \
     /etc/sudoers.d/evergreen-next-boot /usr/local/bin/evergreen-next-boot
