@@ -8,7 +8,7 @@ dir="${XDG_DATA_HOME:-$HOME/.local/share}/prasanna/logout-shell/contents/logout"
 read -r lit onlit base text muted < <(python3 -c '
 import json, sys
 c = json.load(open(sys.argv[1]))
-print(c["accent"], c["on_accent"], c["surface"], c["on_surface"], c["on_surface_variant"])' "$STATE_DIR/colors.json")
+print(c["accent"], c.get("on_accent", "#ffffff"), c["surface"], c["on_surface"], c["on_surface_variant"])' "$STATE_DIR/colors.json")
 hex='#[0-9a-fA-F]{6}'
 for c in "$lit" "$onlit" "$base" "$text" "$muted"; do [[ "$c" =~ ^$hex$ ]] || { echo "Bad colour: '$c'"; exit 1; }; done
 sed -E "s/(lit: \")$hex/\1$lit/; s/(onLit: \")$hex/\1$onlit/; s/(base: \")$hex/\1$base/; s/(text: \")$hex/\1$text/; s/(muted: \")$hex/\1$muted/" \
