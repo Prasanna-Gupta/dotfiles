@@ -5,7 +5,7 @@ FocusScope {
     id: tile
     property string label
     property string icon
-    property color litColor: "#3f7a54"
+    required property Item colors
     signal triggered()
 
     readonly property bool lit: activeFocus || mouse.containsMouse
@@ -27,8 +27,8 @@ FocusScope {
     Rectangle {
         anchors.fill: parent
         radius: 24
-        color: tile.lit ? tile.litColor : "#e60a0f0f"
-        border { width: 1; color: tile.lit ? "#66f3e9c6" : "#1fffffff" }
+        color: tile.lit ? tile.colors.lit : Qt.alpha(tile.colors.base, 0.9)
+        border { width: 1; color: Qt.alpha(tile.colors.text, tile.lit ? 0.4 : 0.12) }
         scale: mouse.pressed ? 0.96 : 1
         Behavior on color { ColorAnimation { duration: 120 } }
         Behavior on scale { NumberAnimation { duration: 90 } }
@@ -41,7 +41,7 @@ FocusScope {
     Text {
         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 24 }
         text: tile.label
-        color: tile.lit ? "#ffffff" : "#dfe6dc"
+        color: tile.lit ? "#ffffff" : tile.colors.text
         font { family: "Inter"; pixelSize: 16; weight: Font.Medium }
     }
     MouseArea {

@@ -1,11 +1,19 @@
 #!/usr/bin/env bash
-# Give the installed logout screen (modules/evergreen/screens.sh) the wallpaper's accent.
+# Give the installed logout screen (modules/evergreen/screens.sh) and its restart
+# buttons (modules/boot) the wallpaper's colours.
 set -euo pipefail
 : "${STATE_DIR:=${XDG_STATE_HOME:-$HOME/.local/state}/prasanna}"
 dir="${XDG_DATA_HOME:-$HOME/.local/share}/prasanna/logout-shell/contents/logout"
-[[ -f "$dir/Accent.qml" ]] || exit 0
-accent="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1])).get("accent",""))' "$STATE_DIR/colors.json" 2>/dev/null || true)"
-[[ "$accent" =~ ^#[0-9a-fA-F]{6}$ ]] || exit 0
-sed -E "s/#[0-9a-fA-F]{6}/$accent/" "$dir/Accent.qml" >"$dir/Accent.qml.new"
+[[ -f "$dir/Accent.qml" && -f "$STATE_DIR/colors.json" ]] || exit 0
+read -r lit base text muted < <(python3 -c '
+import json, sys
+c = json.load(open(sys.argv[1]))
+print(c["accent"], c["surface"], c["on_surface"], c["on_surface_variant"])' "$STATE_DIR/colors.json")
+hex='#[0-9a-fA-F]{6}'
+for c in "$lit" "$base" "$text" "$muted"; do [[ "$c" =~ ^$hex$ ]] || { echo "Bad colour: '$c'"; exit 1; }; done
+sed -E "s/(lit: \")$hex/\1$lit/; s/(base: \")$hex/\1$base/; s/(text: \")$hex/\1$text/; s/(muted: \")$hex/\1$muted/" \
+    "$dir/Accent.qml" >"$dir/Accent.qml.new"
 mv -f "$dir/Accent.qml.new" "$dir/Accent.qml"
-echo "Logout highlight: $accent"
+cp -f "$dir/Accent.qml" "$STATE_DIR/Accent.qml"
+for i in "$dir"/icons/*.svg; do sed -i -E "s/stroke=\"$hex\"/stroke=\"$text\"/" "$i"; done
+echo "Logout screen: $lit"

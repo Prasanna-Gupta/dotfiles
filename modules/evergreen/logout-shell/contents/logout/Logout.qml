@@ -31,8 +31,6 @@ FocusScope {
     readonly property bool showAll: sdtype === ShutdownType.ShutdownTypeDefault
     readonly property bool restarting: sdtype === ShutdownType.ShutdownTypeReboot
     readonly property bool halting: sdtype === ShutdownType.ShutdownTypeHalt
-    readonly property color cream: "#f3e9c6"
-    readonly property color lit: accent.item ? accent.item.lit : "#3f7a54"
 
     property int remaining: 30
     property bool counting: !showAll
@@ -47,7 +45,7 @@ FocusScope {
         }
     }
 
-    Loader { id: accent; source: "Accent.qml" }   // follows the wallpaper
+    Accent { id: accent }   // the wallpaper's colours
 
     focus: true
     Shortcut { sequence: "Escape"; onActivated: root.cancelRequested() }
@@ -60,7 +58,7 @@ FocusScope {
     }
 
     // Backdrop: the lock screen picture under dark glass, plain black without it
-    Rectangle { anchors.fill: parent; color: "#080c0c"; opacity: picture.status === Image.Ready ? 1 : 0.88 }
+    Rectangle { anchors.fill: parent; color: accent.base; opacity: picture.status === Image.Ready ? 1 : 0.88 }
     Image {
         id: picture
         anchors.fill: parent
@@ -83,20 +81,21 @@ FocusScope {
             anchors.horizontalCenter: parent.horizontalCenter
             source: "User.qml"
             onStatusChanged: if (status === Loader.Error) source = ""
+            onLoaded: item.ring = Qt.binding(() => accent.text)
         }
         Item { width: 1; height: 26 }
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.restarting ? "Restart" : root.halting ? "Shut down" : root.showAll ? "Done for now?" : "Log out"
-            color: root.cream
+            color: accent.text
             font { family: "Inter"; pixelSize: 34; weight: Font.DemiBold }
         }
         Item { width: 1; height: 10 }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             height: 24
-            color: "#c9d6cc"
+            color: accent.muted
             font { family: "Inter"; pixelSize: 16 }
             text: {
                 const wait = root.counting ? " in " + root.remaining + (root.remaining === 1 ? " second" : " seconds") : "";
@@ -116,47 +115,47 @@ FocusScope {
             spacing: 18
 
             Tile {
-                litColor: root.lit
+                colors: accent
                 label: "Sleep"; icon: "sleep"
                 focus: root.showAll   // so a stray Enter never turns the laptop off
                 visible: root.showAll && spdMethods.SuspendState
                 onTriggered: root.suspendRequested(2)
             }
             Tile {
-                litColor: root.lit
+                colors: accent
                 label: "Hibernate"; icon: "hibernate"
                 visible: root.showAll && root.offerHibernate && spdMethods.HibernateState
                 onTriggered: root.suspendRequested(4)
             }
             Tile {
-                litColor: root.lit
+                colors: accent
                 label: "Lock"; icon: "lock"
                 visible: root.showAll
                 onTriggered: root.lockScreenRequested()
             }
             Tile {
-                litColor: root.lit
+                colors: accent
                 label: "Log out"; icon: "logout"
                 visible: canLogout && (root.showAll || (!root.restarting && !root.halting))
                 focus: !root.showAll && !root.restarting && !root.halting
                 onTriggered: root.logoutRequested()
             }
             Tile {
-                litColor: root.lit
+                colors: accent
                 label: "Restart"; icon: "restart"
                 visible: maysd && (root.showAll || root.restarting)
                 focus: root.restarting
                 onTriggered: softwareUpdatePending ? root.rebootUpdateRequested() : root.rebootRequested()
             }
             Tile {
-                litColor: root.lit
+                colors: accent
                 label: "Shut down"; icon: "shutdown"
                 visible: maysd && (root.showAll || root.halting)
                 focus: root.halting
                 onTriggered: softwareUpdatePending ? root.haltUpdateRequested() : root.haltRequested()
             }
             Tile {
-                litColor: root.lit
+                colors: accent
                 label: "Cancel"; icon: "cancel"
                 visible: !root.showAll
                 onTriggered: root.cancelRequested()

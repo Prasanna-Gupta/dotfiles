@@ -4,6 +4,7 @@
 #      (modules/evergreen turns it off) KDE gets the accent matugen made.
 #      The launcher then copies the selection colour KDE really uses.
 set -euo pipefail
+gtk_failed=false
 : "${STATE_DIR:=${XDG_STATE_HOME:-$HOME/.local/state}/prasanna}"
 command -v kreadconfig6 >/dev/null || { echo "Not KDE — skipped"; exit 0; }
 get() { kreadconfig6 --file kdeglobals --group "$1" --key "$2" 2>/dev/null || true; }
@@ -23,6 +24,18 @@ if [[ "$(get General accentColorFromWallpaper)" == false && "$accent" =~ ^#[0-9a
         "$((16#${accent:1:2})),$((16#${accent:3:2})),$((16#${accent:5:2}))"
     plasma-apply-colorscheme --accent-color "$accent" >/dev/null
     echo "KDE accent: $accent"
+    # KDE writes the GTK apps' colours when it is told that AccentColor changed. The save
+    # above is silent, so tell it, or those apps keep the previous wallpaper's accent.
+    # The signal carries the group and the key name, as bytes.
+    key=AccentColor
+    mapfile -t bytes < <(printf %s "$key" | od -An -v -tu1 -w1 | tr -d ' ')
+    busctl --user emit /kdeglobals org.kde.kconfig.notify ConfigChanged 'a{saay}' \
+        1 General 1 "${#bytes[@]}" "${bytes[@]}" || echo "Could not tell KDE about the new accent"
+    gtk="$HOME/.config/gtk-3.0/colors.css"
+    if [[ -f "$gtk" ]]; then
+        for _ in {1..10}; do grep -qi "$accent" "$gtk" && break; sleep 0.5; done
+        grep -qi "$accent" "$gtk" || { echo "GTK apps still have the old accent ($gtk)"; gtk_failed=true; }
+    fi
 fi
 
 bg="$(hex "$(get Colors:Selection BackgroundNormal)")"
@@ -34,3 +47,4 @@ if [[ -f "$rasi" && "$bg" =~ ^#[0-9a-fA-F]{6}$ && "$fg" =~ ^#[0-9a-fA-F]{6}$ ]];
 fi
 
 bash "$(dirname "$(readlink -f "$0")")/../lib/logout_accent.sh"
+if $gtk_failed; then exit 1; fi

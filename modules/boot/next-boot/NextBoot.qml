@@ -28,6 +28,10 @@ Row {
             id: pill
             required property var modelData
             readonly property bool lit: activeFocus || mouse.containsMouse
+            // The wallpaper's colours, written by modules/theming/lib/logout_accent.sh
+            Loader { id: accent; source: "Accent.qml" }
+            readonly property color base: accent.item ? accent.item.base : "#0d0d0d"
+            readonly property color ink: accent.item ? accent.item.text : "#e6e6e6"
             width: caption.implicitWidth + 40; height: 42
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
@@ -40,14 +44,14 @@ Row {
             Rectangle {
                 anchors.fill: parent
                 radius: 21
-                color: pill.lit ? "#3f7a54" : "#e60a0f0f"
-                border { width: 1; color: pill.lit ? "#66f3e9c6" : "#1fffffff" }
+                color: pill.lit ? (accent.item ? accent.item.lit : "#5f5f5f") : Qt.alpha(pill.base, 0.9)
+                border { width: 1; color: Qt.alpha(pill.ink, pill.lit ? 0.4 : 0.12) }
             }
             Text {
                 id: caption
                 anchors.centerIn: parent
                 text: row.failed ? "Could not set that up" : pill.modelData.label
-                color: pill.lit ? "#ffffff" : "#dfe6dc"
+                color: pill.lit ? "#ffffff" : pill.ink
                 font { family: "Inter"; pixelSize: 15; weight: Font.Medium }
             }
             MouseArea {

@@ -1,24 +1,20 @@
 #!/usr/bin/env bash
-# 00 — how to read colours from this wallpaper. Night forest keeps its look: its second
-#      colour (the green; the first is the teal sky) in the soft style. Every other
-#      wallpaper gets its main colour, as strong as it is in the picture.
+# 00 — which of the wallpaper's colours to use and how strong (lib/pick_colour.py).
 #      Decided once per wallpaper, so values you set yourself stay until the next one.
 set -euo pipefail
 : "${STATE_DIR:=${XDG_STATE_HOME:-$HOME/.local/state}/prasanna}"
 : "${PRASANNA_THEMING:=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"
 KMY="$HOME/.config/kde-material-you-colors/config.conf"
 COLORS="${XDG_DATA_HOME:-$HOME/.local/share}/color-schemes/MaterialYouDark.colors"
-[[ -f "$KMY" ]] || { echo "No kde-material-you-colors config — skipped"; exit 0; }
+DETAILS="${TMPDIR:-/tmp}/kde-material-you-colors-$(id -un).json"
+[[ -f "$KMY" && -O "$DETAILS" ]] || { echo "kde-material-you-colors has not run yet — skipped"; exit 0; }
 
-wp="$(/usr/bin/python3 "$PRASANNA_THEMING/lib/current_wallpaper.py")"
-[[ -n "$wp" ]] || { echo "No wallpaper picked yet — skipped"; exit 0; }
-now="$(sha256sum <"$wp")"
-[[ "$now" == "$(cat "$STATE_DIR/source-for" 2>/dev/null || true)" ]] && exit 0
+wp="$(/usr/bin/python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["wallpaper"]["data"])' "$DETAILS")"
+if [[ -f "$wp" ]]; then now="$(sha256sum <"$wp")"; else now="$wp"; fi     # a plain colour has no file
+[[ "$now" == "$(cat "$STATE_DIR/source-for" 2>/dev/null || true)" ]] && { echo "Same wallpaper as last time"; exit 0; }
 
-ncolor=0 scheme_variant=2     # 2 = Fidelity
-if [[ "$now" == "$(sha256sum <"$PRASANNA_THEMING/../../wallpapers/night-forest.png")" ]]; then
-    ncolor=1 scheme_variant=5 # 5 = Tonal Spot
-fi
+read -r ncolor scheme_variant < <(/usr/bin/python3 "$PRASANNA_THEMING/lib/pick_colour.py" "$DETAILS") \
+    || { echo "Could not read the colours of $wp"; exit 1; }
 before="$(stat -c %y "$COLORS" 2>/dev/null || true)"
 new="$(mktemp "$KMY.XXXXXX")"
 grep -vE '^(ncolor|scheme_variant) *=' "$KMY" \
